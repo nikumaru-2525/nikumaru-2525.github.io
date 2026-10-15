@@ -1,0 +1,11 @@
+:root{--bg:#f4f2ef;--fg:#1d1b22;--muted:#66626d;--line:#dcd7d0;--accent:#8a5f2a}
+@media (prefers-color-scheme:dark){:root{--bg:#131219;--fg:#ebe7e1;--muted:#9a95a3;--line:#2d2b37;--accent:#e2b676}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.8 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;padding:48px max(16px,env(safe-area-inset-left)) 64px}
+main{max-width:720px;margin:0 auto}
+h1{font-size:28px;line-height:1.3;margin:0 0 8px}
+h2{font-size:18px;margin:32px 0 8px}
+p,li{color:var(--fg)}
+.sub{color:var(--muted);margin:0 0 24px}
+a{color:var(--accent)}
+footer{margin-top:48px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}

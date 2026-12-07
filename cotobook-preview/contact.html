@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お問い合わせ｜株式会社コトブック</title>
+<meta name="description" content="株式会社コトブックへのご相談・お問い合わせはこちらから。">
+<meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="お問い合わせ｜株式会社コトブック">
+<meta property="og:description" content="株式会社コトブックへのご相談・お問い合わせはこちらから。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;500;600&amp;family=Marcellus&amp;family=Noto+Serif+JP:wght@500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="page-contact">
+<div class="c-curtain" aria-hidden="true"></div>
+<header class="l-header" id="js-header">
+  <div class="l-header__inner">
+    <a class="l-header__logo" href="index.html" aria-label="COTOBOOK コトブック トップページ"><span class="l-header__logo-en">COTOBOOK</span></a>
+    <nav class="l-header__nav" aria-label="グローバルナビゲーション">
+      <ul>
+        <li><a href="index.html">トップページ</a></li>
+        <li><a href="school.html">学校法人向けサービス</a></li>
+        <li><a href="juku.html">学習塾向けサービス</a></li>
+        <li><a href="recruit.html">採用情報</a></li>
+        <li><a href="contact.html" class="is-current" aria-current="page">お問い合わせ</a></li>
+      </ul>
+    </nav>
+    <button class="l-header__toggle" id="js-menu-btn" type="button" aria-expanded="false" aria-controls="js-menu"><span></span><span></span><span class="u-sr">メニューを開閉</span></button>
+  </div>
+</header>
+
+<div class="l-menu" id="js-menu" aria-hidden="true">
+  <nav aria-label="メニュー">
+    <ul class="l-menu__list">
+      <li><a href="index.html" style="--i:0">トップページ<small>TOP</small></a></li>
+      <li><a href="school.html" style="--i:1">学校法人向けサービス<small>SCHOOL</small></a></li>
+      <li><a href="juku.html" style="--i:2">学習塾向けサービス<small>CRAM SCHOOL</small></a></li>
+      <li><a href="recruit.html" style="--i:3">採用情報<small>RECRUIT</small></a></li>
+      <li><a href="contact.html" style="--i:4">お問い合わせ<small>CONTACT</small></a></li>
+    </ul>
+  </nav>
+  <div class="l-menu__cta"><a class="c-btn" href="contact.html">ご相談・お問い合わせ</a></div>
+</div>
+
+<a class="c-side-cta" id="js-side-cta" href="contact.html">ご相談・お問い合わせ</a>
+<a class="c-sp-cta" id="js-sp-cta" href="contact.html">ご相談・お問い合わせ<svg viewBox="0 0 16 8" aria-hidden="true"><path d="M0 4h15M11 .5 15 4l-4 3.5" fill="none" stroke="currentColor"/></svg></a>
+
+<main>
+  <section class="p-contact">
+    <div class="l-container">
+      <div class="p-contact__head">
+        <p class="p-contact__en scrollin" aria-hidden="true">Contact</p>
+        <h1 class="p-contact__ja scrollin">ご相談・お問い合わせ</h1>
+      </div>
+      <p class="p-contact__lead scrollin">人材の採用・活用に関するご相談やサービスについてのお問い合わせは、<br class="u-pc">以下のフォームよりお送りください。</p>
+      <!-- 送信先（action）は未設定。CMS・フォームサービス導入時に設定してください -->
+      <form class="p-form scrollin" id="js-form" action="#" method="post" novalidate>
+        <div class="p-form__fields">
+          <div class="p-form__row"><label class="p-form__label" for="f-company">法人名<span class="p-form__req">必須</span></label><input class="p-form__input" id="f-company" name="company" type="text" autocomplete="organization" required><p class="p-form__error">法人名を入力してください。</p></div>
+          <div class="p-form__row"><label class="p-form__label" for="f-name">お名前<span class="p-form__req">必須</span></label><input class="p-form__input" id="f-name" name="name" type="text" autocomplete="name" required><p class="p-form__error">お名前を入力してください。</p></div>
+          <div class="p-form__row"><label class="p-form__label" for="f-kana">ふりがな<span class="p-form__req">必須</span></label><input class="p-form__input" id="f-kana" name="kana" type="text" required data-kana><p class="p-form__error">ふりがなをひらがなで入力してください。</p></div>
+          <div class="p-form__row"><label class="p-form__label" for="f-mail">メールアドレス<span class="p-form__req">必須</span></label><input class="p-form__input" id="f-mail" name="email" type="email" autocomplete="email" required><p class="p-form__error">正しいメールアドレスを入力してください。</p></div>
+          <div class="p-form__row"><label class="p-form__label" for="f-tel">電話番号<span class="p-form__req">必須</span></label><input class="p-form__input" id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required data-tel><p class="p-form__error">正しい電話番号を入力してください。</p></div>
+          <div class="p-form__row"><label class="p-form__label" for="f-type">お問い合わせの種類<span class="p-form__req">必須</span></label><select class="p-form__select" id="f-type" name="type" required><option value="">選択してください</option><option>変革人材サーチについて</option><option>タレントリクルーティング（人材紹介）について</option><option>プロシェアリングについて</option><option>コンサルティングについて</option><option>その他</option></select><p class="p-form__error">お問い合わせの種類を選択してください。</p></div>
+          <div class="p-form__row"><label class="p-form__label" for="f-body">お問い合わせ内容<span class="p-form__req">必須</span></label><textarea class="p-form__textarea" id="f-body" name="message" required></textarea><p class="p-form__error">お問い合わせ内容を入力してください。</p></div>
+          <p class="p-form__agree"><label><input type="checkbox" id="f-agree" required>個人情報の取り扱いに同意する</label></p>
+          <div class="p-form__submit"><button class="c-btn" type="submit">送信する</button></div>
+        </div>
+        <div class="p-form__done" role="status">お問い合わせありがとうございます。<br>内容を確認のうえ、担当者よりご連絡いたします。</div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="l-footer" id="js-footer">
+  <div class="l-footer__brand">
+    <p class="l-footer__logo">COTOBOOK</p>
+    <p class="l-footer__copy"><small>Copyright &copy; 2026 COTOBOOK Inc. All Rights Reserved.</small></p>
+  </div>
+  <nav class="l-footer__nav" aria-label="フッターナビゲーション">
+    <ul>
+        <li><a href="index.html">トップページ</a></li>
+        <li><a href="school.html">学校法人向けサービス</a></li>
+        <li><a href="juku.html">学習塾向けサービス</a></li>
+        <li><a href="recruit.html">採用情報</a></li>
+        <li><a href="contact.html">お問い合わせ</a></li>
+    </ul>
+  </nav>
+  <div class="l-footer__cta"><a class="c-btn" href="contact.html">ご相談・お問い合わせ</a></div>
+</footer>
+
+<script src="assets/js/vendor/jquery-2.2.4.min.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

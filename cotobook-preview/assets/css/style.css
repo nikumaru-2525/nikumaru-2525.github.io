@@ -1527,3 +1527,9 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   .p-detail__steps::-webkit-scrollbar { display: none; }
   .p-step { flex: 0 0 26.52rem; scroll-snap-align: start; }
 }
+/* SP：フォームの入力欄を低く、項目間の罫線なし（iOS の自動ズームを避けて文字は16px以上） */
+@media (max-width: 1023px) {
+  .p-form__row, .p-form__row:last-of-type { border: 0; padding: 1.6rem 0; }
+  .p-form__input, .p-form__select, .c-select__btn { padding: .9rem 1.4rem; font-size: max(1.6rem, 16px); line-height: 1.5; }
+  .p-form__textarea { padding: .9rem 1.4rem; font-size: max(1.6rem, 16px); }
+}

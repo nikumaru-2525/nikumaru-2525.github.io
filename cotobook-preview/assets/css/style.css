@@ -1578,3 +1578,10 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
 @media (max-width: 1023px) { .p-record__num b { font-size: 6.8rem; } }
 /* SP：「6つの教育領域」をひとまわり大きく */
 @media (max-width: 1023px) { .p-domain__ttl-l { font-size: 1.2em; } }
+/* SP：強みボタンは「コトブックの／強みを見る」の2行、ボタン左右と下の空きをそろえる */
+@media (max-width: 1023px) {
+  .p-domain__item--link { justify-content: flex-end; padding: 1.4rem 1rem 1rem; }
+  .p-domain__item--link .p-domain__name { flex: 1; display: flex; align-items: center; justify-content: center; padding-bottom: .4rem; }
+  .p-domain__more { margin-top: 0; padding: .8rem .6rem; gap: .8rem; line-height: 1.5; }
+  .p-domain__more-t { text-align: center; }
+}

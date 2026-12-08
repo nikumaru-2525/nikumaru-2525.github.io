@@ -1518,3 +1518,12 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 }
 .p-access__canvas { position: absolute; inset: 0; }
 .p-access__map.is-styled::after { content: none; }
+/* SP：STEP は横スライド（各ボックス 375換算 w=255） */
+@media (max-width: 1023px) {
+  .p-detail__steps {
+    display: flex; gap: 1.6rem; margin-left: calc(var(--gut) * -1); margin-right: calc(var(--gut) * -1); padding: 0 var(--gut);
+    overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--gut); -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .p-detail__steps::-webkit-scrollbar { display: none; }
+  .p-step { flex: 0 0 26.52rem; scroll-snap-align: start; }
+}

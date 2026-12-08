@@ -39,6 +39,47 @@
   }
 
   /* ------------------------------------------------------------------
+     ページ内アンカー：なめらかに移動（移動中も行き先の位置を追いかける）
+     ------------------------------------------------------------------ */
+  function initAnchor() {
+    var raf = null;
+    function stop() { if (raf) { cancelAnimationFrame(raf); raf = null; } $win.off('.anchor'); }
+    function targetY(el) {
+      var mt = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      return Math.max(0, Math.min(max, el.getBoundingClientRect().top + window.pageYOffset - mt));
+    }
+    function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    function go(el) {
+      stop();
+      var from = window.pageYOffset;
+      var dist = Math.abs(targetY(el) - from);
+      if (reduced || dist < 2) { window.scrollTo(0, targetY(el)); return; }
+      var dur = Math.min(1400, Math.max(650, 450 + dist * .12));
+      var t0 = null;
+      // 利用者がスクロール操作をしたらそこで止める
+      $win.on('wheel.anchor touchstart.anchor keydown.anchor', stop);
+      function step(now) {
+        if (t0 === null) { t0 = now; }
+        var p = Math.min(1, (now - t0) / dur);
+        window.scrollTo(0, from + (targetY(el) - from) * ease(p));
+        if (p < 1) { raf = requestAnimationFrame(step); } else { raf = null; $win.off('.anchor'); }
+      }
+      raf = requestAnimationFrame(step);
+    }
+    $(document).on('click', 'a[href*="#"]', function (e) {
+      var a = this;
+      if (e.isDefaultPrevented() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+      if (a.pathname !== location.pathname || a.hostname !== location.hostname || !a.hash || a.hash === '#') { return; }
+      var el = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+      if (!el) { return; }
+      e.preventDefault();
+      if (history.pushState) { history.pushState(null, '', a.hash); }
+      go(el);
+    });
+  }
+
+  /* ------------------------------------------------------------------
      ヘッダー（スクロールで背景・下スクロールで隠す）
      ------------------------------------------------------------------ */
   function initHeader() {
@@ -494,6 +535,7 @@
 
   $(function () {
     initTransition();
+    initAnchor();
     initHeader();
     initMenu();
     initScrollin();

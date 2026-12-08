@@ -1585,3 +1585,10 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
   .p-domain__more { margin-top: 0; padding: .8rem .6rem; gap: .8rem; line-height: 1.5; }
   .p-domain__more-t { text-align: center; }
 }
+/* SP：ヘッダーの「コトブック」が下がって見えるので持ち上げる（PCと同じ比率で英字ロゴの下端より上に） */
+@media (max-width: 1023px) { .l-header__logo-ja { padding-bottom: .2rem; } }
+/* SP：実績の数字を見出しに寄せ、項目ごとのまとまりをはっきりさせる */
+@media (max-width: 1023px) {
+  .p-record__list { gap: 4.4rem; }
+  .p-record__num { margin-top: -.4rem; line-height: 1; }
+}

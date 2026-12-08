@@ -1533,3 +1533,31 @@ html.is-locked, html.is-locked body { overflow: hidden; }
   .p-form__input, .p-form__select, .c-select__btn { padding: .9rem 1.4rem; font-size: max(1.6rem, 16px); line-height: 1.5; }
   .p-form__textarea { padding: .9rem 1.4rem; font-size: max(1.6rem, 16px); }
 }
+/* SP：メッセージは写真（上）と文字（下半分）を分ける。本文は下半分の窓の中だけで流れ、顔にかからない */
+.p-message__win { display: contents; }
+@media (max-width: 1023px) {
+  .p-message__photo { bottom: auto; height: 66%; }
+  .p-message__photo img { object-position: 64% 30%; }
+  .p-message__photo::after { background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, .15) 30%, rgba(0, 0, 0, .35) 60%, #000 100%); }
+  .p-message__pin { background: #000; }
+  .p-message__win {
+    display: block; position: absolute; left: 0; right: 0; top: 48%; bottom: 0; z-index: 2; overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 4rem); mask-image: linear-gradient(180deg, transparent 0, #000 4rem);
+  }
+  .p-message__body { padding-top: 4rem; }
+}
+/* iOS の住所・駅名などの自動リンク（点線の下線）を出さない */
+a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; font: inherit !important; pointer-events: none; }
+/* SP：会社概要は白い箱をやめ、黒地に細い罫線の2列（項目は金・右に内容） */
+@media (max-width: 1023px) {
+  .p-company__table { background: none; color: #fff; border-top: 1px solid var(--c-gold); border-bottom: 1px solid rgba(255, 255, 255, .18); }
+  .p-company__table tr { display: grid; grid-template-columns: 8.4rem 1fr; gap: 1.2rem; padding: 1.8rem 0; }
+  .p-company__table tr + tr { border-top: 1px solid rgba(255, 255, 255, .18); }
+  .p-company__table th, .p-company__table td { padding: 0; }
+  .p-company__table th { color: var(--c-gold); font-size: 1.25rem; font-weight: 600; line-height: 1.9; letter-spacing: .04em; }
+  .p-company__table td { font-size: 1.4rem; font-weight: 500; line-height: 1.9; }
+  .p-company__table td p + p { margin-top: 1.2rem; }
+  .p-company__table .c-dot { font-size: .7em; vertical-align: .15em; margin-right: .4em; }
+  .p-company__table a { text-decoration: none; }
+}
+@media (max-width: 1023px) { .p-company__table tr { grid-template-columns: 10.6rem 1fr; } }

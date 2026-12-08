@@ -437,7 +437,8 @@
     var text = sec.querySelector('.p-message__text');
     var prof = sec.querySelector('.p-message__profile');
     var img = sec.querySelector('.p-message__photo img');
-    var mh = 0, lastW = 0, reveal = 0, hold = 0, over = 0, textH = 0, soft = 0, pc = false, ticking = false;
+    var win = sec.querySelector('.p-message__win') || pin;
+    var mh = 0, lastW = 0, reveal = 0, hold = 0, over = 0, textH = 0, textTop = 0, winH = 0, soft = 0, pc = false, ticking = false;
     var mover = layer;
 
     function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 10; }
@@ -455,9 +456,12 @@
       body.style.transform = layer.style.transform = '';
       mover = pc ? body : layer;
       textH = text.offsetHeight;
+      textTop = text.getBoundingClientRect().top - layer.getBoundingClientRect().top;
+      winH = win.clientHeight;
       soft = parseFloat(getComputedStyle(text).getPropertyValue('--soft')) * rem() || 200;
-      var bottom = pc ? body.offsetTop + body.offsetHeight + rem() * 7 : layer.offsetHeight + rem() * 12;
-      over = Math.max(0, bottom - mh);
+      var bottom = pc ? body.offsetTop + body.offsetHeight + rem() * 7 : layer.offsetHeight + rem() * 6;
+      // SP は本文を画面下半分の窓（.p-message__win）の中だけで動かす
+      over = Math.max(0, bottom - (pc ? mh : win.clientHeight));
       update();
     }
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -469,7 +473,8 @@
       var tm = reduced ? 1 : clamp((mh * .4 - top) / (reveal + mh * .4));
       // 固定中だけ本文を押し上げる（画面に収まらない分）
       var tt = reduced ? 1 : clamp(-top / reveal);
-      var f = -soft * .5 + tm * (textH + soft * .5);
+      // PC：時間で上から順に表示／SP：下半分の窓に入ってきた行から表示（流れる位置に合わせる）
+      var f = pc ? -soft * .5 + tm * (textH + soft * .5) : over * tt + winH * .82 - textTop - soft * .4;
       text.style.setProperty('--f', f.toFixed(1));
       mover.style.transform = over ? 'translate3d(0,' + (-over * tt).toFixed(1) + 'px,0)' : '';
       if (!reduced) {
@@ -477,7 +482,7 @@
         img.style.transform = 'scale(' + (1.1 - .1 * tz).toFixed(4) + ')';
       }
       if (top < mh * .6) { ttl.classList.add('is-visible'); }
-      prof.classList.toggle('is-show', tm > .78);
+      prof.classList.toggle('is-show', pc ? tm > .78 : tt > .7);
     }
     sec.classList.add('is-ready');
     layout(true);

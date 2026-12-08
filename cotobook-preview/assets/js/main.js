@@ -179,7 +179,9 @@
       var y = window.pageYOffset;
       var vh = window.innerHeight;
       var nearFooter = footer && footer.getBoundingClientRect().top < vh;
-      var ready = !$html.hasClass('is-opening');
+      // TOPはオープニングを抜けてから表示
+      var opEl = document.getElementById('js-opening');
+      var ready = !opEl || opEl.getBoundingClientRect().bottom < vh * .5;
       $side.toggleClass('is-show', ready && !nearFooter);
       $sp.toggleClass('is-show', ready && y > vh * .6 && !nearFooter);
       ticking = false;
@@ -303,6 +305,73 @@
     });
   }
 
+  // ------------------------------------------------------------
+  // Message：写真をフルスクリーンで固定し、スクロールで本文をフェード表示
+  //   表示区間（REVEAL）で本文が上から順に現れ、読み終わったあと
+  //   固定区間（HOLD）だけ止まってから次のセクションへ進む
+  // ------------------------------------------------------------
+  function initMessage() {
+    var sec = document.getElementById('message');
+    if (!sec) { return; }
+    var REVEAL = 1.5; // 画面高に対する比率
+    var HOLD = .45;   // 読了後に固定しておく距離（マウスホイール3回ほど）
+    var pin = sec.querySelector('.p-message__pin');
+    var layer = sec.querySelector('.p-message__layer');
+    var body = sec.querySelector('.p-message__body');
+    var ttl = sec.querySelector('.p-message__ttl');
+    var text = sec.querySelector('.p-message__text');
+    var prof = sec.querySelector('.p-message__profile');
+    var img = sec.querySelector('.p-message__photo img');
+    var mh = 0, lastW = 0, reveal = 0, hold = 0, over = 0, textH = 0, soft = 0, pc = false, ticking = false;
+    var mover = layer;
+
+    function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 10; }
+    function layout(force) {
+      var w = window.innerWidth;
+      // スマホのアドレスバー伸縮では計算し直さない（ガタつき防止）
+      if (!force && w === lastW) { return; }
+      lastW = w;
+      mh = window.innerHeight;
+      pc = w >= BP;
+      sec.style.setProperty('--mh', mh + 'px');
+      reveal = mh * REVEAL;
+      hold = mh * HOLD;
+      sec.style.height = (mh + reveal + hold) + 'px';
+      body.style.transform = layer.style.transform = '';
+      mover = pc ? body : layer;
+      textH = text.offsetHeight;
+      soft = parseFloat(getComputedStyle(text).getPropertyValue('--soft')) * rem() || 200;
+      var bottom = pc ? body.offsetTop + body.offsetHeight + rem() * 7 : layer.offsetHeight + rem() * 12;
+      over = Math.max(0, bottom - mh);
+      update();
+    }
+    function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+    function update() {
+      ticking = false;
+      var top = sec.getBoundingClientRect().top;
+      if (top > mh * 1.2 || top < -(reveal + hold + mh)) { return; }
+      // 本文のフェードは画面の6割まで来たところから始める
+      var tm = reduced ? 1 : clamp((mh * .4 - top) / (reveal + mh * .4));
+      // 固定中だけ本文を押し上げる（画面に収まらない分）
+      var tt = reduced ? 1 : clamp(-top / reveal);
+      var f = -soft * .5 + tm * (textH + soft * .5);
+      text.style.setProperty('--f', f.toFixed(1));
+      mover.style.transform = over ? 'translate3d(0,' + (-over * tt).toFixed(1) + 'px,0)' : '';
+      if (!reduced) {
+        var tz = clamp((mh - top) / (mh + reveal + hold));
+        img.style.transform = 'scale(' + (1.1 - .1 * tz).toFixed(4) + ')';
+      }
+      if (top < mh * .6) { ttl.classList.add('is-visible'); }
+      prof.classList.toggle('is-show', tm > .78);
+    }
+    sec.classList.add('is-ready');
+    layout(true);
+    $win.on('scroll', function () { if (!ticking) { window.requestAnimationFrame(update); ticking = true; } });
+    $win.on('resize', function () { layout(false); });
+    $win.on('load', function () { layout(true); });
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function () { layout(true); }); }
+  }
+
   $(function () {
     initTransition();
     initHeader();
@@ -316,5 +385,6 @@
     initCardsBar();
     initAccordion();
     initForm();
+    initMessage();
   });
 })(jQuery);

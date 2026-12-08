@@ -51,38 +51,42 @@
 <a class="c-sp-cta" id="js-sp-cta" href="contact.html">ご相談・お問い合わせ<svg viewBox="0 0 16 8" aria-hidden="true"><path d="M0 4h15M11 .5 15 4l-4 3.5" fill="none" stroke="currentColor"/></svg></a>
 
 <div class="p-opening" id="js-opening" aria-hidden="true">
-  <div class="p-opening__scene p-opening__scene--logo" id="js-op-logo">
-    <p class="p-opening__sub">教育業界専門のタレントファーム</p>
-    <p class="p-opening__logo"><img src="assets/img/logo-cotobook.svg" alt="" width="459" height="56"></p>
+  <!-- スクロールで進むオープニング：社名は自動で表示 → スクロールでリード文と職種名が奥から手前へ -->
+  <div class="p-opening__pin" id="js-op-pin">
+    <div class="p-opening__scene p-opening__scene--logo" id="js-op-logo">
+      <p class="p-opening__sub">教育業界専門のタレントファーム</p>
+      <p class="p-opening__logo"><img src="assets/img/logo-cotobook.svg" alt="" width="459" height="56"></p>
+    </div>
+    <div class="p-opening__scene p-opening__scene--lead" id="js-op-lead">
+      <p class="p-opening__lead">大学・専門学校・学習塾・EdTechなどの<br>教育業界に特化し、<br class="u-sp">経営・組織の課題から<br class="u-sp">必要なポジションを定義。<br>市場全体から、<br class="u-sp">変革を担う人材を直接探します。</p>
+    </div>
+    <div class="p-opening__space" id="js-op-space">
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-01.svg" alt="学生募集責任者" width="712" height="103"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-02.svg" alt="教室長" width="416" height="142"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-03.svg" alt="入試広報課長" width="449" height="76"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-04.svg" alt="塾講師" width="327" height="112"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-05.svg" alt="経営企画室長" width="803" height="136"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-06.svg" alt="エリアマネージャー" width="624" height="80"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-07.svg" alt="事務局次長" width="464" height="94"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-08.svg" alt="EdTech事業責任者" width="409" height="50"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-09.svg" alt="学校法人理事（財務）" width="619" height="71"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-10.svg" alt="人事企画責任者" width="755" height="109"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-11.svg" alt="DX推進リーダー" width="913" height="131"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-02.svg" alt="教室長" width="416" height="142"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-05.svg" alt="経営企画室長" width="803" height="136"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-01.svg" alt="学生募集責任者" width="712" height="103"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-07.svg" alt="事務局次長" width="464" height="94"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-04.svg" alt="塾講師" width="327" height="112"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-09.svg" alt="学校法人理事（財務）" width="619" height="71"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-03.svg" alt="入試広報課長" width="449" height="76"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-10.svg" alt="人事企画責任者" width="755" height="109"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-06.svg" alt="エリアマネージャー" width="624" height="80"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-08.svg" alt="EdTech事業責任者" width="409" height="50"></span>
+      <span class="p-opening__word"><img class="p-opening__img" src="assets/img/txt/job-11.svg" alt="DX推進リーダー" width="913" height="131"></span>
+    </div>
+    <p class="p-opening__scroll" id="js-op-scroll">SCROLL<span></span></p>
+    <button class="p-opening__skip" id="js-op-skip" type="button" tabindex="-1">SKIP</button>
   </div>
-  <div class="p-opening__scene p-opening__scene--lead" id="js-op-lead">
-    <p class="p-opening__lead"><span class="c-line"><span>大学・専門学校・学習塾・EdTechなどの</span></span><span class="c-line"><span>教育業界に特化し、経営・組織の課題から必要なポジションを定義。</span></span><span class="c-line"><span>市場全体から、変革を担う人材を直接探します。</span></span></p>
-  </div>
-  <div class="p-opening__space" id="js-op-space">
-      <span class="p-opening__word">学生募集責任者</span>
-      <span class="p-opening__word">教室長</span>
-      <span class="p-opening__word">入試広報課長</span>
-      <span class="p-opening__word">塾講師</span>
-      <span class="p-opening__word">経営企画室長</span>
-      <span class="p-opening__word">エリアマネージャー</span>
-      <span class="p-opening__word">事務局次長</span>
-      <span class="p-opening__word">EdTech事業責任者</span>
-      <span class="p-opening__word">学校法人理事（財務）</span>
-      <span class="p-opening__word">人事企画責任者</span>
-      <span class="p-opening__word">DX推進リーダー</span>
-      <span class="p-opening__word">教室長</span>
-      <span class="p-opening__word">経営企画室長</span>
-      <span class="p-opening__word">学生募集責任者</span>
-      <span class="p-opening__word">事務局次長</span>
-      <span class="p-opening__word">塾講師</span>
-      <span class="p-opening__word">学校法人理事（財務）</span>
-      <span class="p-opening__word">入試広報課長</span>
-      <span class="p-opening__word">人事企画責任者</span>
-      <span class="p-opening__word">エリアマネージャー</span>
-      <span class="p-opening__word">EdTech事業責任者</span>
-      <span class="p-opening__word">DX推進リーダー</span>
-  </div>
-  <button class="p-opening__skip" id="js-op-skip" type="button">SKIP</button>
 </div>
 
 <main>
@@ -103,7 +107,7 @@
         <span class="p-hero__logo js-hero-in" style="display:block"><img src="assets/img/logo-cotobook.svg" alt="COTOBOOK" width="459" height="56"></span>
       </h1>
       <p class="p-hero__lead js-hero-in">大学・専門学校・学習塾・EdTechなどの<br>教育業界に特化し、<br class="u-sp">経営・組織の課題から<br class="u-sp">必要なポジションを定義。<br>市場全体から、<br class="u-sp">変革を担う人材を直接探します。</p>
-      <p class="p-hero__catch"><span class="c-mark">教育を変える人を</span><br><span class="c-mark">求められる場所へ。</span></p>
+      <p class="p-hero__catch"><span class="c-mark"><img class="c-svgtxt" src="assets/img/txt/catch-fv-01.svg" alt="教育を変える人を" width="486" height="72"></span><br><span class="c-mark"><img class="c-svgtxt" src="assets/img/txt/catch-fv-02.svg" alt="求められる場所へ。" width="532" height="72"></span></p>
     </div>
     <div class="p-hero__dots" id="js-hero-dots" aria-hidden="true"><span class="is-active"></span><span></span><span></span><span></span><span></span><span></span></div>
   </section>
@@ -112,7 +116,7 @@
   <section class="p-intro" id="strength">
     <p class="c-wm js-drift" data-drift="-0.06" aria-hidden="true"><span class="c-wm__in">Strength</span></p>
     <div class="l-container">
-      <h2 class="p-intro__catch scrollin scrollin--line"><span class="c-line"><span>人と組織から、</span></span><span class="c-line"><span>日本の教育業界の</span></span><span class="c-line"><span>変革を支援する。</span></span></h2>
+      <h2 class="p-intro__catch scrollin scrollin--line"><span class="c-line"><span><img class="c-svgtxt" src="assets/img/txt/catch-strength-01.svg" alt="人と組織から、" width="370" height="66" style="margin-left:0.07em"></span></span><span class="c-line"><span><img class="c-svgtxt" src="assets/img/txt/catch-strength-02.svg" alt="日本の教育業界の" width="501" height="66"></span></span><span class="c-line"><span><img class="c-svgtxt" src="assets/img/txt/catch-strength-03.svg" alt="変革を支援する。" width="447" height="66" style="margin-left:0.07em"></span></span></h2>
       <div class="p-intro__text scrollin">
         <p>大学・専門学校などの学校法人、学習塾、通信制高校・サポート校、<br class="u-pc">療育サービス、学童保育、EdTechなどの教育関連企業。</p>
         <p>同じ教育業界でも、組織のあり方や抱えている課題、求められる人材はそれぞれ異なります。</p>
@@ -307,18 +311,22 @@
 
   <!-- Message -->
   <section class="p-message" id="message">
-    <figure class="p-message__photo"><img class="js-parallax" data-speed="0.06" src="assets/img/message.jpg" alt="代表取締役 田中 寿哉" loading="lazy" width="2200" height="1467"></figure>
-    <div class="p-message__body">
-      <h2 class="p-message__ttl scrollin scrollin--line"><span class="c-mark">教育を変えるのは、</span><br><span class="c-mark">いつも人です。</span></h2>
-      <div class="p-message__text scrollin">
-        <p>私はもともと、教師になりたいと思っていました。人は、本気で何かに挑み、自分なりに工夫したときにこそ、人生を面白いと感じられる。そう信じていて、その手助けがしたかったからです。</p>
-        <p>気づけば私は、教壇ではなく、教育機関の採用や組織づくりを支える仕事をしていました。思い描いていた姿とのずれを、長く感じてきました。けれど、変革を担える人がひとり加わるだけで、学校や塾が目に見えて変わっていく。その場面に何度も立ち会ううちに、これもまた教育を変える仕事なのだと思えるようになりました。</p>
-        <p>条件だけで選ぶのではなく、「この組織を良くしたい」と思える場所に出会ってほしい。そして、自分の仕事を誇りを持って語れる人を、教育業界に増やしたい。コトブックは、人と組織の両方に深く向き合い、その出会いをつくります。</p>
+    <div class="p-message__pin">
+      <figure class="p-message__photo"><img src="assets/img/message.jpg" alt="代表取締役 田中 寿哉" loading="lazy" width="2200" height="1467"></figure>
+      <div class="p-message__layer">
+        <div class="p-message__body">
+          <h2 class="p-message__ttl"><span class="c-mark">教育を変えるのは、</span><br><span class="c-mark">いつも人です。</span></h2>
+          <div class="p-message__text">
+            <p>私はもともと、教師になりたいと思っていました。人は、本気で何かに挑み、自分なりに工夫したときにこそ、人生を面白いと感じられる。そう信じていて、その手助けがしたかったからです。</p>
+            <p>気づけば私は、教壇ではなく、教育機関の採用や組織づくりを支える仕事をしていました。思い描いていた姿とのずれを、長く感じてきました。けれど、変革を担える人がひとり加わるだけで、学校や塾が目に見えて変わっていく。その場面に何度も立ち会ううちに、これもまた教育を変える仕事なのだと思えるようになりました。</p>
+            <p>条件だけで選ぶのではなく、「この組織を良くしたい」と思える場所に出会ってほしい。そして、自分の仕事を誇りを持って語れる人を、教育業界に増やしたい。コトブックは、人と組織の両方に深く向き合い、その出会いをつくります。</p>
+          </div>
+        </div>
+        <div class="p-message__profile">
+          <p class="p-message__name"><span>代表取締役</span>田中 寿哉</p>
+          <p class="p-message__bio">京都市出身。大阪市立大学を卒業後、大手コンサルティング会社に入社。20代のうちに営業経験を積みたいとリクルートに転職し、人事・採用領域とまなび（教育）領域で法人営業と営業組織の構築に携わる。まなび事業部では年間最優秀マネジャーに選ばれる。その後、海外の教育ベンチャーの取締役、PR事業会社の経営戦略本部を経て、2018年に株式会社コトブックを創業。</p>
+        </div>
       </div>
-    </div>
-    <div class="p-message__profile scrollin">
-      <p class="p-message__name"><span>代表取締役</span>田中 寿哉</p>
-      <p class="p-message__bio">京都市出身。大阪市立大学を卒業後、大手コンサルティング会社に入社。20代のうちに営業経験を積みたいとリクルートに転職し、人事・採用領域とまなび（教育）領域で法人営業と営業組織の構築に携わる。まなび事業部では年間最優秀マネジャーに選ばれる。その後、海外の教育ベンチャーの取締役、PR事業会社の経営戦略本部を経て、2018年に株式会社コトブックを創業。</p>
     </div>
   </section>
 

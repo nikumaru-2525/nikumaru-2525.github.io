@@ -1,57 +1,43 @@
 /* ==========================================================================
-   TOPオープニング（1セッション1回 / ?op で強制再生）
-   1. 教育業界専門のタレントファーム / COTOBOOK
-   2. リード文
-   3. 職種名が奥から手前へ流れてくる（被写界深度ぼかし）
-   4. FV（写真フェード）
+   TOPオープニング（スクロールで進む）
+   1. 教育業界専門のタレントファーム / COTOBOOK … 読み込み時に自動で表示
+   2. スクロールで社名が手前へ抜け、リード文が奥から手前へ（被写界深度ぼかし）
+   3. 続けて職種名が奥から手前へ流れてきて、カメラを通り過ぎる
+   4. その下の FV（写真フェード）へ
    ========================================================================== */
 (function ($) {
   'use strict';
 
-  var $html = $('html');
   var $op = $('#js-opening');
   var $hero = $('#js-hero');
-  if (!$op.length) { return; }
-
-  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var KEY = 'cotobook_opening';
-  var force = /[?&]op\b/.test(location.search);
-  var played = false;
-  try { played = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
-
-  var timers = [];
-  var rafId = null;
-  var finished = false;
+  var heroStarted = false;
 
   function startHero() {
+    if (heroStarted) { return; }
+    heroStarted = true;
     $hero.addClass('is-start');
     $(document).trigger('hero:start');
   }
 
-  function finish(fast) {
-    if (finished) { return; }
-    finished = true;
-    for (var i = 0; i < timers.length; i++) { clearTimeout(timers[i]); }
-    if (rafId) { cancelAnimationFrame(rafId); }
-    try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
-    if (fast) { $op.css('transition-duration', '.5s'); }
-    $op.addClass('is-done');
-    $html.removeClass('is-locked is-opening');
-    startHero();
-    $(document).trigger('opening:end');
-    unbind();
-    setTimeout(function () { $op.remove(); }, 1200);
-  }
+  if (!$op.length) { $(function () { setTimeout(startHero, 150); }); return; }
 
-  // 再生しない場合
-  if ((played && !force) || reduced) {
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) {
     $op.remove();
     $(function () { setTimeout(startHero, 150); });
     return;
   }
 
-  $html.addClass('is-locked is-opening');
-  window.scrollTo(0, 0);
+  var op = $op[0];
+  var pin = document.getElementById('js-op-pin');
+  var space = document.getElementById('js-op-space');
+  var logo = document.getElementById('js-op-logo');
+  var lead = document.getElementById('js-op-lead');
+  var cue = document.getElementById('js-op-scroll');
+  var $skip = $('#js-op-skip');
+
+  // スクロール距離（画面高に対する倍率）
+  var DIST = 4.2;
 
   /* ---------------- 3D 職種ワード ---------------- */
   var words = $op.find('.p-opening__word').get();
@@ -68,79 +54,130 @@
     conf.push({ el: words[i], x: l[0], y: l[1], z: l[2], s: l[3] });
   }
 
+  var vw = 0, vh = 0, pc = false, persp = 900, focus = -900, base = 30, lastW = -1;
+  var start = 0, dist = 1;
+
+  function layoutStage(force) {
+    var w = window.innerWidth;
+    // スマホのアドレスバー伸縮では計算し直さない
+    if (!force && w === lastW) { return; }
+    lastW = w;
+    vw = w;
+    vh = window.innerHeight;
+    pc = vw >= 1024;
+    persp = pc ? 900 : 600;
+    base = pc ? Math.max(vw / 172.8 * 4.4, 30) : Math.max(vw / 375 * 19, 17);
+    op.style.setProperty('--oh', vh + 'px');
+    op.style.height = (vh * (1 + DIST)) + 'px';
+    pin.style.perspective = persp + 'px';
+    space.style.perspective = persp + 'px';
+    dist = vh * DIST;
+    start = $op.offset().top;
+    cur = -1;
+  }
+
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  // 被写界深度：ピント面（focus）から離れるほどぼかす
+  function dof(z, f) { return Math.min(Math.abs(z - f) / 110, 14); }
+
+  function setScene(el, z, f, opac) {
+    if (opac <= .001) { el.style.opacity = 0; el.style.visibility = 'hidden'; return; }
+    el.style.visibility = 'visible';
+    // ピント面にあるとき原寸に見えるよう、奥行きぶん拡大して置く
+    var k = (persp - f) / persp;
+    el.style.transform = 'translate3d(0,0,' + z.toFixed(1) + 'px) scale(' + k.toFixed(4) + ')';
+    el.style.filter = 'blur(' + dof(z, f).toFixed(1) + 'px)';
+    el.style.opacity = opac.toFixed(3);
+  }
+
   function renderWords(travel) {
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
-    var pc = vw >= 1024;
-    var persp = pc ? 900 : 600;
-    var base = pc ? Math.max(vw / 172.8 * 4.4, 30) : Math.max(vw / 375 * 19, 17);
-    var focus = -900;
-    $op.find('.p-opening__space').css('perspective', persp + 'px');
     for (var i = 0; i < conf.length; i++) {
       var c = conf[i];
       var z = c.z + travel;
       var el = c.el;
-      if (z > persp * .8) { el.style.opacity = 0; continue; }
-      var blur = Math.min(Math.abs(z - focus) / 110, 14);
-      var op = 1;
-      if (z < -1900) { op = Math.max(0, 1 - (-1900 - z) / 500); }
-      if (z > 120) { op = Math.max(0, 1 - (z - 120) / (persp * .8 - 120)); }
-      // 初期位置で画面上の配置・サイズになるよう、奥行きぶん拡大して置く
+      var o = 1;
+      if (z < -1900) { o = Math.max(0, 1 - (-1900 - z) / 500); }
+      if (z > 120) { o = Math.max(0, 1 - (z - 120) / (persp * .8 - 120)); }
+      if (z > persp * .8 || o <= .001) { el.style.opacity = 0; el.style.visibility = 'hidden'; continue; }
+      el.style.visibility = 'visible';
       var k = (persp - c.z) / persp;
       var xs = c.x * vw * (pc ? 1 : .72) * k;
       var ys = c.y * vh * k;
       el.style.fontSize = (base * c.s * k) + 'px';
-      el.style.opacity = op.toFixed(3);
-      el.style.filter = 'blur(' + blur.toFixed(1) + 'px)';
+      el.style.opacity = o.toFixed(3);
+      el.style.filter = 'blur(' + dof(z, focus).toFixed(1) + 'px)';
       el.style.transform = 'translate(-50%,-50%) translate3d(' + (vw / 2 + xs).toFixed(1) + 'px,' + (vh / 2 + ys).toFixed(1) + 'px,' + z.toFixed(1) + 'px)';
     }
   }
 
-  // 位置(left/top)は 0 基準で translate3d に寄せる
-  function runWords(duration) {
-    var start = null;
-    function travel(p) {
-      // ゆっくり漂い → 終盤で一気に手前へ（カメラを通過）
-      return p < .55 ? 520 * (p / .55) : 520 + 5600 * Math.pow((p - .55) / .45, 2.4);
-    }
-    function step(ts) {
-      if (!start) { start = ts; }
-      var p = Math.min((ts - start) / duration, 1);
-      renderWords(travel(p));
-      if (p < 1 && !finished) { rafId = requestAnimationFrame(step); }
-    }
-    rafId = requestAnimationFrame(step);
+  // p（0〜1）＝オープニング区間のスクロール進み具合
+  function render(p) {
+    // 社名：スクロールし始めると手前へ抜けていく
+    var a = clamp(p / .1);
+    var zl = easeInOut(a) * persp * .85;
+    setScene(logo, zl, 0, 1 - clamp((a - .35) / .65));
+
+    // リード文：奥から手前へ → ピント面で少し留まる → 手前へ抜ける
+    var b = clamp((p - .06) / .44);
+    var zd;
+    if (b < .42) { zd = focus - 2600 * (1 - easeOut(b / .42)); }
+    else if (b < .72) { zd = focus + 260 * ((b - .42) / .3); }
+    else { zd = focus + 260 + (persp * .9 - focus - 260) * Math.pow((b - .72) / .28, 1.8); }
+    var ol = 1;
+    if (zd < focus - 1500) { ol = Math.max(0, 1 - (focus - 1500 - zd) / 900); }
+    if (zd > 100) { ol = Math.max(0, 1 - (zd - 100) / (persp * .75 - 100)); }
+    if (b <= 0 || b >= 1) { ol = 0; }
+    setScene(lead, zd, focus, ol);
+
+    // 職種名：リード文が抜けるころに奥から現れ、漂ってから一気に手前へ
+    var c = clamp((p - .44) / .54);
+    var t;
+    if (c < .5) { t = -2600 + 3120 * easeOut(c / .5); }
+    else { t = 520 + 5600 * Math.pow((c - .5) / .5, 2.4); }
+    space.style.visibility = c > 0 ? 'visible' : 'hidden';
+    renderWords(t);
+
+    // 案内表示
+    cue.classList.toggle('is-show', intro && p < .015);
+    $skip.toggleClass('is-hide', p > .97);
   }
 
-  /* ---------------- タイムライン ---------------- */
-  function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
-
-  renderWords(0);
-  at(150, function () { $op.addClass('is-p1'); });
-  at(2300, function () { $('#js-op-logo').addClass('is-out'); });
-  at(2750, function () { $op.addClass('is-p2'); });
-  at(4900, function () { $('#js-op-lead').addClass('is-out'); });
-  at(5200, function () { $op.addClass('is-p3'); runWords(3600); });
-  at(8500, function () { finish(false); });
-
-  /* ---------------- スキップ ---------------- */
-  function skip() { finish(true); }
-  function onKey(e) { if (e.keyCode === 27 || e.keyCode === 13 || e.keyCode === 32) { e.preventDefault(); skip(); } }
-  function onWheel() { skip(); }
-  var touchY = null;
-  function onTouchStart(e) { touchY = e.touches[0].clientY; }
-  function onTouchMove(e) { if (touchY !== null && Math.abs(e.touches[0].clientY - touchY) > 30) { skip(); } }
-  $('#js-op-skip').on('click', skip);
-  $op.on('click', skip);
-  window.addEventListener('wheel', onWheel, { passive: true });
-  window.addEventListener('touchstart', onTouchStart, { passive: true });
-  window.addEventListener('touchmove', onTouchMove, { passive: true });
-  document.addEventListener('keydown', onKey);
-  function unbind() {
-    window.removeEventListener('wheel', onWheel);
-    window.removeEventListener('touchstart', onTouchStart);
-    window.removeEventListener('touchmove', onTouchMove);
-    document.removeEventListener('keydown', onKey);
+  /* ---------------- スクロールで進める（なめらかに追従） ---------------- */
+  var cur = -1, target = 0, rafId = null, intro = false;
+  function readTarget() {
+    var y = window.pageYOffset || document.documentElement.scrollTop;
+    target = clamp((y - start) / dist);
+    // FV が画面の半分まで来たら FV の演出を開始
+    if (!heroStarted && $hero.length && $hero[0].getBoundingClientRect().top < vh * .5) { startHero(); }
   }
-  $(window).on('resize.opening', function () { if (!finished) { renderWords(0); } });
+  function loop() {
+    rafId = null;
+    readTarget();
+    if (cur < 0) { cur = target; }
+    var d = target - cur;
+    cur = Math.abs(d) < .0004 ? target : cur + d * .12;
+    render(cur);
+    if (cur !== target) { rafId = requestAnimationFrame(loop); }
+  }
+  function kick() { if (!rafId) { rafId = requestAnimationFrame(loop); } }
+
+  /* ---------------- スキップ：FV まで移動 ---------------- */
+  $skip.on('click', function () {
+    window.scrollTo(0, $hero.offset().top);
+    cur = 1;
+    kick();
+  });
+
+  layoutStage(true);
+  render(0);
+  // 社名は読み込み時に自動で表示
+  setTimeout(function () { $op.addClass('is-p1'); }, 150);
+  setTimeout(function () { intro = true; kick(); render(cur < 0 ? 0 : cur); }, 2200);
+
+  $(window).on('scroll.opening', kick);
+  $(window).on('resize.opening', function () { layoutStage(false); kick(); });
+  $(window).on('load.opening', function () { layoutStage(true); kick(); });
+  kick();
 })(jQuery);

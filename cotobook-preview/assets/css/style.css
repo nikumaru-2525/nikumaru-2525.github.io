@@ -2337,3 +2337,12 @@ body * { text-box: trim-both cap alphabetic; }
 @media (min-width: 0px) {
   .c-select__icon { top: 0.3rem; }
 }
+@media (min-width: 0px) {
+  .p-message__text { padding-top: 1em; padding-bottom: 1em; margin-bottom: -1em; }
+}
+@media (min-width: 1024px) {
+  .p-message__text { margin-top: calc(6.143rem - 1em); }
+}
+@media (max-width: 1023px) {
+  .p-message__text { margin-top: calc(3.886rem - 1em); }
+}

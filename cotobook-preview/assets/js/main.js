@@ -285,9 +285,11 @@
       $next.removeClass('is-active');
       void img.offsetWidth;
       $next.addClass('is-active');
-      $dots.removeClass('is-active');
-      void $dots[0].offsetWidth;
-      $dots.eq(cur).addClass('is-active');
+      if ($dots.length) {
+        $dots.removeClass('is-active');
+        void $dots[0].offsetWidth;
+        $dots.eq(cur).addClass('is-active');
+      }
     }
     function start() {
       if (timer || reduced) { return; }

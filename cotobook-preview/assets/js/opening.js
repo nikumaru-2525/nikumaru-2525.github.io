@@ -145,32 +145,70 @@
   }
 
   /* ---------------- スクロールで進める（なめらかに追従） ---------------- */
-  var cur = -1, target = 0, rafId = null, intro = false;
+  var cur = -1, target = 0, rafId = null, intro = false, ending = false, done = false;
+
+  // 終わり際はスクロールを止める（勢いで FV を通り過ぎないように）
+  var quietTimer = null, releaseAt = 0;
+  function block(e) {
+    e.preventDefault();
+    // 止めた後は、操作が一度途切れるまで（勢いが収まるまで）解除しない
+    if (releaseAt) { clearTimeout(quietTimer); quietTimer = setTimeout(release, Math.max(450, releaseAt - Date.now())); }
+  }
+  function blockKey(e) { if ([32, 33, 34, 35, 36, 38, 40].indexOf(e.keyCode) >= 0) { block(e); } }
+  function release() { releaseAt = 0; lock(false); }
+  function lock(on) {
+    document.documentElement.style.overflow = on ? 'hidden' : '';
+    var opt = { passive: false };
+    if (on) { window.addEventListener('wheel', block, opt); window.addEventListener('touchmove', block, opt); window.addEventListener('keydown', blockKey, opt); }
+    else { window.removeEventListener('wheel', block, opt); window.removeEventListener('touchmove', block, opt); window.removeEventListener('keydown', blockKey, opt); }
+  }
+
+  // オープニングを外して FV をページの先頭にする（上へスクロールしても戻らない）
+  function finish(keep) {
+    if (done) { return; }
+    done = true;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+    $(window).off('.opening');
+    var y = window.pageYOffset || document.documentElement.scrollTop;
+    var h = op.offsetHeight;
+    $op.remove();
+    window.scrollTo(0, keep ? Math.max(0, y - h) : 0);
+    $(window).trigger('resize');
+    startHero();
+    if (!keep) { releaseAt = Date.now() + 800; quietTimer = setTimeout(release, 800); }
+  }
+
   function readTarget() {
     var y = window.pageYOffset || document.documentElement.scrollTop;
     target = clamp((y - start) / dist);
-    // FV が画面の半分まで来たら FV の演出を開始
-    if (!heroStarted && $hero.length && $hero[0].getBoundingClientRect().top < vh * .5) { startHero(); }
+    // スクロールバー等で一気に下まで飛んだときは、その位置のままオープニングだけ外す
+    if (!ending && y > start + dist + vh * .5) { finish(true); return; }
+    if (target >= 1 && !ending) {
+      ending = true;
+      lock(true);
+      window.scrollTo(0, start + dist);
+    }
   }
   function loop() {
     rafId = null;
+    if (done) { return; }
     readTarget();
+    if (done) { return; }
     if (cur < 0) { cur = target; }
     var d = target - cur;
     cur = Math.abs(d) < .0004 ? target : cur + d * .12;
     render(cur);
-    if (cur !== target) { rafId = requestAnimationFrame(loop); }
+    if (ending && cur >= .995) { finish(false); return; }
+    if (cur !== target || ending) { rafId = requestAnimationFrame(loop); }
   }
-  function kick() { if (!rafId) { rafId = requestAnimationFrame(loop); } }
+  function kick() { if (!rafId && !done) { rafId = requestAnimationFrame(loop); } }
 
-  /* ---------------- スキップ：FV まで移動 ---------------- */
-  $skip.on('click', function () {
-    window.scrollTo(0, $hero.offset().top);
-    cur = 1;
-    kick();
-  });
+  /* ---------------- スキップ：FV へ ---------------- */
+  $skip.on('click', function () { lock(true); finish(false); });
 
   layoutStage(true);
+  // アンカー付きで来たとき・オープニングより下で再読み込みしたときは出さない
+  if (location.hash || (window.pageYOffset || 0) >= start + dist) { finish(!location.hash); return; }
   render(0);
   // 社名は読み込み時に自動で表示
   setTimeout(function () { $op.addClass('is-p1'); }, 150);
@@ -178,6 +216,11 @@
 
   $(window).on('scroll.opening', kick);
   $(window).on('resize.opening', function () { layoutStage(false); kick(); });
-  $(window).on('load.opening', function () { layoutStage(true); kick(); });
+  $(window).on('load.opening', function () {
+    if (done) { return; }
+    layoutStage(true);
+    if ((window.pageYOffset || 0) >= start + dist) { finish(true); return; }
+    kick();
+  });
   kick();
 })(jQuery);

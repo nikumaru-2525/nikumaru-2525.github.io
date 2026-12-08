@@ -110,26 +110,47 @@
   function initCount() {
     var els = document.querySelectorAll('.js-count');
     if (!els.length) { return; }
-    // デザインに合わせ 0 は英字 O で表示
-    function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',').replace(/0/g, 'O'); }
-    function run(el) {
-      var to = parseInt(el.getAttribute('data-to'), 10);
-      var dur = 2000;
-      var start = null;
-      function step(ts) {
-        if (!start) { start = ts; }
-        var p = Math.min((ts - start) / dur, 1);
-        var e = 1 - Math.pow(1 - p, 4);
-        el.textContent = fmt(Math.round(to * e));
-        if (p < 1) { window.requestAnimationFrame(step); }
-      }
-      window.requestAnimationFrame(step);
-    }
     if (!('IntersectionObserver' in window) || reduced) { return; }
-    for (var i = 0; i < els.length; i++) { els[i].textContent = 'O'; }
+    // デザインに合わせ 0 は英字 O で表示
+    function ch(d) { return String(d); }
+    // 最終の文字幅のまま、各桁が1周だけ縦に送られて止まる（左の桁から少しずつ遅らせて着地）
+    function build(el) {
+      var final = el.textContent;
+      var digits = final.replace(/[^0-9O]/g, '').length;
+      var k = 0, html = '';
+      for (var i = 0; i < final.length; i++) {
+        var c = final.charAt(i);
+        if (!/[0-9O]/.test(c)) { html += '<span class="c-odo__sep">' + c + '</span>'; continue; }
+        var to = c === 'O' ? 0 : parseInt(c, 10);
+        var spins = 1;
+        var items = '';
+        for (var n = 0; n <= spins * 10 + to; n++) { items += '<span>' + ch(n % 10) + '</span>'; }
+        html += '<span class="c-odo"><span class="c-odo__ghost">' + c + '</span><span class="c-odo__win"><span class="c-odo__strip" style="transition-delay:' + (k * .09).toFixed(2) + 's" data-n="' + (spins * 10 + to) + '">' + items + '</span></span></span>';
+        k++;
+      }
+      el.setAttribute('data-final', final);
+      el.innerHTML = '<span aria-hidden="true">' + html + '</span>';
+      el.classList.add('is-odo');
+    }
+    function run(el) {
+      var strips = el.querySelectorAll('.c-odo__strip');
+      for (var i = 0; i < strips.length; i++) {
+        strips[i].style.transform = 'translate3d(0,' + (-2 * parseInt(strips[i].getAttribute('data-n'), 10)) + 'em,0)';
+      }
+      var last = strips[strips.length - 1];
+      var done = false;
+      function finish() { if (done) { return; } done = true; el.textContent = el.getAttribute('data-final'); el.classList.remove('is-odo'); }
+      if (last) { last.addEventListener('transitionend', finish); }
+      window.setTimeout(finish, 3000);
+    }
+    for (var i = 0; i < els.length; i++) { build(els[i]); }
     var io = new IntersectionObserver(function (entries) {
       for (var i = 0; i < entries.length; i++) {
-        if (entries[i].isIntersecting) { run(entries[i].target); io.unobserve(entries[i].target); }
+        if (entries[i].isIntersecting) {
+          io.unobserve(entries[i].target);
+          // 初期位置を確定させてから回す
+          (function (t) { t.offsetHeight; window.requestAnimationFrame(function () { run(t); }); })(entries[i].target);
+        }
       }
     }, { threshold: .6 });
     for (var j = 0; j < els.length; j++) { io.observe(els[j]); }
@@ -259,10 +280,104 @@
     $('.js-acc').each(function () {
       var $acc = $(this);
       var $btn = $acc.find('.c-case__head');
+      // スマホは閉じた状態から始める（開閉の動きは出さない）
+      if (window.innerWidth < BP) {
+        $acc.addClass('is-closed is-init');
+        $btn.attr('aria-expanded', 'false');
+        setTimeout(function () { $acc.removeClass('is-init'); }, 50);
+      }
       $btn.on('click', function () {
         var closed = $acc.toggleClass('is-closed').hasClass('is-closed');
         $btn.attr('aria-expanded', closed ? 'false' : 'true');
       });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     セレクトボックス：OS標準のプルダウンの代わりにサイトのデザインで表示
+     （値は元の select に入れるので、送信・入力チェックはそのまま）
+     ------------------------------------------------------------------ */
+  function initSelect() {
+    $('.p-form__select').each(function (n) {
+      var sel = this;
+      var $sel = $(sel);
+      var id = sel.id || ('sel' + n);
+      var $wrap = $('<div class="c-select"></div>');
+      var $btn = $('<button type="button" class="c-select__btn" aria-haspopup="listbox" aria-expanded="false"></button>').attr('id', id + '-btn');
+      var $val = $('<span class="c-select__val"></span>');
+      var $list = $('<ul class="c-select__list" role="listbox" tabindex="-1"></ul>').attr('id', id + '-list');
+      var $label = $('label[for="' + id + '"]');
+      $btn.append($val).append('<span class="c-select__icon" aria-hidden="true"></span>').attr('aria-controls', id + '-list');
+      if ($label.length) {
+        $label.attr('id', id + '-label').attr('for', id + '-btn');
+        $btn.attr('aria-labelledby', id + '-label ' + id + '-btn');
+        $list.attr('aria-labelledby', id + '-label');
+      }
+      $sel.wrap($wrap);
+      $wrap = $sel.parent();
+      $sel.addClass('c-select__native').attr({ tabindex: -1, 'aria-hidden': 'true' });
+      $wrap.append($btn).append($list);
+
+      var $opts = $();
+      $sel.find('option').each(function (i) {
+        if (this.value === '') { return; }
+        var $li = $('<li class="c-select__opt" role="option"></li>').attr({ id: id + '-opt' + i, 'data-value': this.value, 'aria-selected': 'false' }).text(this.text);
+        $list.append($li);
+      });
+      $opts = $list.children();
+      var placeholder = $sel.find('option[value=""]').text() || '選択してください';
+      var active = -1;
+
+      function render() {
+        var v = $sel.val();
+        $val.text(v || placeholder).toggleClass('is-empty', !v);
+        $opts.each(function () { $(this).attr('aria-selected', $(this).attr('data-value') === v ? 'true' : 'false'); });
+      }
+      function setActive(i) {
+        if (i < 0 || i >= $opts.length) { return; }
+        active = i;
+        $opts.removeClass('is-active').eq(i).addClass('is-active');
+        $list.attr('aria-activedescendant', $opts.eq(i).attr('id'));
+      }
+      function open() {
+        if ($wrap.hasClass('is-open')) { return; }
+        $wrap.addClass('is-open');
+        $btn.attr('aria-expanded', 'true');
+        var cur = $opts.index($opts.filter('[aria-selected="true"]'));
+        setActive(cur < 0 ? 0 : cur);
+        $list.focus();
+        $(document).on('pointerdown.cselect' + n, function (e) { if (!$.contains($wrap[0], e.target)) { close(false); } });
+      }
+      function close(focusBtn) {
+        if (!$wrap.hasClass('is-open')) { return; }
+        $wrap.removeClass('is-open');
+        $btn.attr('aria-expanded', 'false');
+        $(document).off('pointerdown.cselect' + n);
+        if (focusBtn) { $btn.focus(); }
+      }
+      function choose(i) {
+        var v = $opts.eq(i).attr('data-value');
+        $sel.val(v).trigger('change');
+        render();
+        close(true);
+      }
+      $btn.on('click', function () { if ($wrap.hasClass('is-open')) { close(true); } else { open(); } });
+      $btn.on('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+      $list.on('keydown', function (e) {
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(Math.min(active + 1, $opts.length - 1)); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(Math.max(active - 1, 0)); }
+        else if (e.key === 'Home') { e.preventDefault(); setActive(0); }
+        else if (e.key === 'End') { e.preventDefault(); setActive($opts.length - 1); }
+        else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); choose(active); }
+        else if (e.key === 'Escape') { e.preventDefault(); close(true); }
+        else if (e.key === 'Tab') { close(false); }
+      });
+      $list.on('mousemove', '.c-select__opt', function () { setActive($opts.index(this)); });
+      $list.on('click', '.c-select__opt', function () { choose($opts.index(this)); });
+      $sel.on('change', render);
+      render();
     });
   }
 
@@ -296,7 +411,7 @@
       else { $agree.closest('.p-form__agree').css('color', ''); }
       if (!ok) {
         var $first = $form.find('.is-error').first();
-        if ($first.length) { $('html, body').animate({ scrollTop: $first.offset().top - 140 }, 600); $first.find('input,select,textarea').focus(); }
+        if ($first.length) { $('html, body').animate({ scrollTop: $first.offset().top - 140 }, 600); $first.find('.c-select__btn, input, textarea').first().focus(); }
         return;
       }
       // TODO: 送信処理（送信先未定）
@@ -384,6 +499,7 @@
     initHeroSlides();
     initCardsBar();
     initAccordion();
+    initSelect();
     initForm();
     initMessage();
   });

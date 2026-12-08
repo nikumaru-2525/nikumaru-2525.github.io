@@ -1592,3 +1592,7 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
   .p-record__list { gap: 4.4rem; }
   .p-record__num { margin-top: -.4rem; line-height: 1; }
 }
+/* 大画面（デザイン幅1728pxより広い画面）では拡大をゆるやかにする（iMacなどで大きくなりすぎないように） */
+@media (min-width: 1729px) {
+  html { font-size: calc(10px + (100vw - 1728px) / 500); }
+}

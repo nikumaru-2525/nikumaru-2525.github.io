@@ -1538,10 +1538,10 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 @media (max-width: 1023px) {
   .p-message__photo { bottom: auto; height: 66%; }
   .p-message__photo img { object-position: 64% 30%; }
-  .p-message__photo::after { background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, .15) 30%, rgba(0, 0, 0, .35) 60%, #000 100%); }
+  .p-message__photo::after { background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0%, rgba(0, 0, 0, .15) 30%, rgba(0, 0, 0, .2) 42%, rgba(0, 0, 0, .7) 70%, #000 100%); }
   .p-message__pin { background: #000; }
   .p-message__win {
-    display: block; position: absolute; left: 0; right: 0; top: 48%; bottom: 0; z-index: 2; overflow: hidden;
+    display: block; position: absolute; left: 0; right: 0; top: 36%; bottom: 0; z-index: 2; overflow: hidden;
     -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 4rem); mask-image: linear-gradient(180deg, transparent 0, #000 4rem);
   }
   .p-message__body { padding-top: 4rem; }

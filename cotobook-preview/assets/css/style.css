@@ -1561,3 +1561,20 @@ a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !im
   .p-company__table a { text-decoration: none; }
 }
 @media (max-width: 1023px) { .p-company__table tr { grid-template-columns: 10.6rem 1fr; } }
+/* SP：ナンバリングを大きく、数字の上端をサービス名（日本語）の上端にそろえる */
+@media (max-width: 1023px) {
+  .p-detail__side { grid-template-rows: auto auto 1fr; align-items: start; }
+  .p-detail__num { grid-row: 1 / 4; align-self: start; font-size: 12.5rem; line-height: 1; margin-top: -.336em; }
+  .p-detail__name { grid-row: 1; }
+  .p-detail__en { grid-row: 2; }
+}
+/* SP：媒体ロゴは中央に */
+@media (max-width: 1023px) {
+  .p-media__logo { display: flex; justify-content: center; }
+}
+/* SP：「4つの方法で解決します。」をひとまわり大きく */
+@media (max-width: 1023px) { .p-service-head__ttl-l { font-size: 1.2em; line-height: 1.5; } }
+/* SP：実績の数字をひとまわり大きく */
+@media (max-width: 1023px) { .p-record__num b { font-size: 6.8rem; } }
+/* SP：「6つの教育領域」をひとまわり大きく */
+@media (max-width: 1023px) { .p-domain__ttl-l { font-size: 1.2em; } }

@@ -2488,3 +2488,8 @@ body * { text-box: trim-both cap alphabetic; }
 }
 /* スマホでタップ後に見出しの黒い背景が残らないようにする */
 @media (hover: none) { .c-q__head:hover { background: transparent; } }
+
+/* トップ 01〜04：写真なし版。写真の代わりに見出しが先頭に来るので、PCでは上の余白をなくして番号の上端にそろえる */
+@media (min-width: 1024px) {
+  .p-detail__main > .p-detail__ttl:first-child { margin-top: 0; }
+}

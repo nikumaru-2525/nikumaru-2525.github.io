@@ -322,7 +322,7 @@
   function initAccordion() {
     $('.js-acc').each(function () {
       var $acc = $(this);
-      var $btn = $acc.find('.c-case__head');
+      var $btn = $acc.find('.c-case__head, .c-q__head');
       // スマホは閉じた状態から始める（開閉の動きは出さない）
       if (window.innerWidth < BP) {
         $acc.addClass('is-closed is-init');

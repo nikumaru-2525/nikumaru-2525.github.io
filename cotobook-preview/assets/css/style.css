@@ -2494,6 +2494,16 @@ body * { text-box: trim-both cap alphabetic; }
   .p-detail__main > .p-detail__ttl:first-child { margin-top: 0; }
 }
 
+/* サービスカード：写真なし・見出しは黒文字 */
+.p-scard__bg { display: none; }
+.p-scard__head, .p-scard__ttl { color: var(--c-black); }
+/* サービスカード：見出しと本文の間を詰める（写真を外したので見出し部の固定高さを解除） */
+.page-top #js-scards .p-scard__head { height: auto; padding-bottom: 0; }
+.page-top #js-scards .p-scard__body { padding-top: 1.6rem; }
+@media (min-width: 1024px) {
+  .page-top #js-scards .p-scard__body { padding-top: 2.4rem; }
+}
+
 /* ==========================================================================
    トップ FV（12/09 修正デザイン）：社名を金、キャッチの箱を金（#ceaf63）に。全体を左へ寄せて大きく
    ========================================================================== */

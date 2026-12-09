@@ -2478,3 +2478,13 @@ body * { text-box: trim-both cap alphabetic; }
 
 /* 文字ボックスは透明にし、重なる写真側をくり抜く（main.js initCutout）。後ろで動く煙の背景がそのまま見える */
 .p-svc__box, .p-point__body { background: transparent; }
+
+/* アコーディオン見出し：iPhoneのSafariではボタン内のグリッドで右の矢印の列が高さ0になるため、矢印の列を絶対配置にする */
+.c-q__head { position: relative; display: block; padding-right: 4.6rem; }
+.c-q__icon { position: absolute; top: 0; right: 0; bottom: 0; width: 4.6rem; }
+@media (min-width: 1024px) {
+  .c-q__head { padding-right: 8rem; }
+  .c-q__icon { width: 8rem; }
+}
+/* スマホでタップ後に見出しの黒い背景が残らないようにする */
+@media (hover: none) { .c-q__head:hover { background: transparent; } }

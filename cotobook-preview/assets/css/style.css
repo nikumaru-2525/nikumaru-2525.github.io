@@ -2493,3 +2493,29 @@ body * { text-box: trim-both cap alphabetic; }
 @media (min-width: 1024px) {
   .p-detail__main > .p-detail__ttl:first-child { margin-top: 0; }
 }
+
+/* ==========================================================================
+   トップ FV（12/09 修正デザイン）：社名を金、キャッチの箱を金（#ceaf63）に。全体を左へ寄せて大きく
+   ========================================================================== */
+.p-hero__catch .c-mark::before, .p-hero__catch .c-mark::before { background: #ceaf63; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@supports ((-webkit-backdrop-filter: invert(1)) or (backdrop-filter: invert(1))) {
+  .p-hero .p-hero__catch .c-mark::before { background: #ceaf63; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (min-width: 1024px) {
+  .page-top #js-hero > div.p-hero__body:nth-child(3) { padding: 0 0 0 8.7rem !important; margin-top: var(--fv-top, 17.53rem) !important; }
+  .page-top .p-hero__sub { font-size: 2.76rem; }
+  .page-top .p-hero__logo { margin-top: var(--fv-logo, 4.61rem); }
+  .page-top .p-hero__logo img { width: 54.5rem; }
+  .page-top .p-hero__body p.p-hero__lead { margin-top: var(--fv-lead, 6.52rem); margin-bottom: 0 !important; font-size: 2.55rem; line-height: 5.25rem; font-weight: var(--fv-lw, 500); }
+  .page-top #js-hero > div.p-hero__body:nth-child(3) > p.p-hero__catch:nth-child(3) { margin-top: var(--fv-catch, 10.26rem) !important; margin-bottom: 0 !important; font-size: 8.6rem; }
+  .page-top .p-hero__catch .c-mark + br + .c-mark { margin-top: 1.68rem; }
+}
+/* FV 写真：全体を暗くする（デザインに合わせる） */
+.page-top .p-hero::after { background: linear-gradient(90deg, rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .8) 45%, rgba(0, 0, 0, .78) 100%); }
+/* FV 1枚目の写真：デザインと同じ寄りと位置（横長の画面のみ。縦に余る画面では従来どおり全面に敷く） */
+@media (min-width: 1024px) and (min-aspect-ratio: 17/10) {
+  .page-top .p-hero__slide:first-child img {
+    position: absolute; left: 0; top: 0; width: 116.82%; height: auto; max-width: none;
+    margin: -19.85% 0 0 -3.925%; object-fit: fill; transform-origin: 63.63% 34.42%;
+  }
+}

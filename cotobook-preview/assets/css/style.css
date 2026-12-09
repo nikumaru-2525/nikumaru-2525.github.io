@@ -2505,27 +2505,158 @@ body * { text-box: trim-both cap alphabetic; }
 }
 
 /* ==========================================================================
-   トップ FV（12/09 修正デザイン）：社名を金、キャッチの箱を金（#ceaf63）に。全体を左へ寄せて大きく
+   トップ FV（261209_トップページ.ai「pc_トップページ_1」の実寸）
+   社名は金、キャッチの箱は金（#ceaf63）を「差の絶対値」で写真に重ねる
    ========================================================================== */
-.p-hero__catch .c-mark::before, .p-hero__catch .c-mark::before { background: #ceaf63; -webkit-backdrop-filter: none; backdrop-filter: none; }
-@supports ((-webkit-backdrop-filter: invert(1)) or (backdrop-filter: invert(1))) {
-  .p-hero .p-hero__catch .c-mark::before { background: #ceaf63; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.p-hero__catch .c-mark::before { background: #ceaf63; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* 差の絶対値の再現：背景（写真）を色行列で「金−背景」に変換して表示する（SVGフィルター #fv-diff） */
+.p-hero.has-fvdiff .p-hero__catch .c-mark::before { background: transparent; -webkit-backdrop-filter: url(#fv-diff); backdrop-filter: url(#fv-diff); }
+/* PC写真：黒の上に20%（＝黒80%を重ねる）。1枚目はデザインと同じく下端合わせ */
+@media (min-width: 1024px) {
+  .page-top .p-hero::after { background: rgba(0, 0, 0, .8); }
+  .page-top .p-hero__slide:first-child img { object-position: 50% 100% !important; }
+  .page-top #js-hero > div.p-hero__body:nth-child(3) { padding: 0 0 0 15rem !important; margin-top: var(--fv-top, 21.8rem) !important; }
+  .page-top .p-hero__sub { font-size: 2.4rem; }
+  .page-top .p-hero__logo { margin-top: var(--fv-logo, 3.8rem); }
+  .page-top .p-hero__logo img { width: 45.9rem; margin-left: .4rem; }
+  .page-top .p-hero__body p.p-hero__lead { margin-top: var(--fv-lead, 5.4rem); margin-bottom: 0 !important; font-size: 2.2rem; line-height: 4.4rem; font-weight: 600; }
+  .page-top #js-hero > div.p-hero__body:nth-child(3) > p.p-hero__catch:nth-child(3) { margin-top: var(--fv-catch, 8.5rem) !important; margin-bottom: 0 !important; font-size: 7.2rem; }
+  .page-top .p-hero__catch .c-mark { padding: 0 .8rem 0 0; }
+  .page-top .p-hero__catch .c-mark + br + .c-mark { margin-top: var(--fv-gap, 2.2rem); }
+  .page-top .p-hero__sub, .page-top .p-hero__body p.p-hero__lead { letter-spacing: 0; }
+}
+
+/* ==========================================================================
+   学校法人・学習塾（12/10 デザイン：写真なし・番号中央・「よくあるご相談」見出し）
+   数値は 261209_学習塾向けサービス.ai（スマホ375px・PC1728px）の実寸。文字の位置は仮想ボディ基準
+   ========================================================================== */
+.u-pcb { display: none; }
+.u-spb { display: inline-block; }
+@media (min-width: 1024px) { .u-pcb { display: inline-block; } .u-spb { display: none; } }
+
+/* --- スマホ --- */
+.p-svch { height: 69.368rem; padding: 17.056rem 2.08rem 0; }
+.p-svch__label { padding: 0.52rem 0.832rem 0.728rem; font-size: 1.56rem; line-height: 1.56rem; }
+.p-svch__catch { margin-top: 3.12rem; }
+.p-svch__catch .c-svgtxt { height: 2.912rem; }
+.p-svch__catch br + .c-svgtxt, .p-svch__catch .u-spb + br + .c-svgtxt { margin-top: 1.456rem; }
+.page-juku .p-svch__catch .u-spb:first-of-type { margin-top: 1.456rem; }
+.p-svch__lead { --fs: 1.456rem; --lh: 2.912rem; --mt: 3.12rem; text-align: justify; }
+
+.p-svcttl { padding: 13.208rem 2.08rem 0; }
+.p-svcttl__wm { top: 8.596rem; font-size: 9.048rem; line-height: 1; }
+.p-svcttl__sub { --fs: 1.768rem; --lh: 2.704rem; }
+.p-svcttl__main { --fs: 3.016rem; --lh: 3.744rem; --mt: 1.055rem; }
+.p-svcttl__main em { font-style: normal; color: var(--gold); }
+.p-svcttl__three { font-family: "Playfair Display", serif; font-style: italic; font-weight: 400; font-size: 5.2rem; line-height: 0; color: var(--gold); }
+
+.p-svc { padding: 0 2.08rem; }
+.p-svc--01 { margin-top: 4.436rem; }
+.p-svc + .p-svc { margin-top: 6.64rem; }
+.p-svc__head { display: block; min-height: 0; }
+.p-svc__mark { position: static; display: block; text-align: center; }
+.p-svc__num { display: block; margin: 0; padding-bottom: 1.472rem; border-bottom: .5px solid #666; font-size: 10.4rem; line-height: 10.4rem; letter-spacing: 0; }
+.p-svc__label, .p-svc__label:has(br) { display: block; --fs: 2.288rem; --lh: 3.12rem; --mt: 2.054rem; --mb: 0rem; margin-left: 0 !important; text-align: center; }
+.p-svc__label br { display: none; }
+.p-svc__box { width: auto; height: auto; margin: 0; padding: 0; }
+.p-svc__ttl { --fs: 1.872rem; --lh: 3.12rem; --mt: 5.192rem; color: var(--gold); text-align: center; }
+.p-svc__text { --fs: 1.456rem; --lh: 2.912rem; --mt: 3.12rem; }
+.p-svc__subttl, .p-svc--03 .p-svc__subttl { --fs: 1.872rem; --lh: 2.704rem; --mt: 6.236rem; }
+.p-svc__grid { margin-top: 2.084rem; gap: 1.04rem 1.144rem; }
+.p-svc .c-goldgrid__item { display: flex; align-items: center; justify-content: center; min-height: 9.984rem; padding: 0; font-size: 1.456rem; line-height: 2.08rem; font-weight: 700; }
+.p-svc__subttl--q { --mt: 6.236rem; }
+.p-svc__cases { width: auto; margin: 2.084rem 0 0; }
+
+.c-q { border: 1px solid #333; }
+.c-q + .c-q { margin-top: 2.08rem; }
+.c-q__head { padding-right: 4.16rem; border-bottom: 1px solid #333; }
+.c-q__icon { width: 4.16rem; border-left: 1px solid #333; background: #1a1a1a; }
+.c-q__icon::before { width: 0.809rem; height: 0.809rem; border-width: .5px 0 0 .5px; }
+.c-q__issue { --fs: 1.456rem; --lh: 2.496rem; padding: 1.56rem 1.664rem 1.768rem 1.56rem; box-sizing: content-box; }
+.c-q__inner { display: block; padding: 1.664rem 1.56rem 3.016rem; }
+.c-q__label { width: 8.944rem; height: 3.536rem; border: 1px solid #333; font-size: 1.352rem; letter-spacing: 0; }
+.c-q__ttl { --fs: 1.664rem; --lh: 2.704rem; --mt: 1.664rem; }
+.c-q__text { --fs: 1.352rem; --lh: 2.704rem; --mt: 2.074rem; }
+
+/* --- PC --- */
+@media (min-width: 1024px) {
+  .p-svch { height: 88.6rem; padding: 18.4rem 0 0 15rem; }
+  .p-svch__label { padding: .84rem 1rem 1.16rem; font-size: 3rem; line-height: 3rem; }
+  .p-svch__catch { margin-top: 6rem; }
+  .p-svch__catch .c-svgtxt { height: 6rem; }
+  .p-svch__catch br + .c-svgtxt { margin-top: 2.98rem; }
+  .p-svch__lead { --fs: 2.2rem; --lh: 4.4rem; --mt: 6rem; text-align: left; }
+
+  .p-svcttl { padding: 33.1rem 0 0; }
+  .p-svcttl__wm { top: 15.735rem; font-size: 30rem; }
+  .p-svcttl__sub { --fs: 4.6rem; --lh: 7rem; }
+  .p-svcttl__main { --fs: 8rem; --lh: 9rem; --mt: 2.544rem; padding-right: 0; }
+  .p-svcttl__three { font-size: 13.8rem; }
+
+  .p-svc { width: 100rem; margin-left: auto; margin-right: auto; padding: 0; }
+  .p-svc--01 { margin-top: 13.825rem; }
+  .p-svc + .p-svc, .p-svc--03 { margin-top: 18.175rem !important; }
+  .p-svc__head { display: grid; grid-template-columns: 36rem 64rem; align-items: start; }
+  .p-svc__mark { text-align: left; }
+  .p-svc__num { padding: 0; border: 0; font-size: 30rem; line-height: 30rem; margin-top: 0; letter-spacing: -.02em; }
+  .p-svc__label, .p-svc__label:has(br) { --fs: 3rem; --lh: 4rem; --mt: 2.025rem; text-align: left; }
+  .p-svc__box { grid-column: 2; }
+  .p-svc__ttl { --fs: 4rem; --lh: 7rem; --mt: 11.425rem; color: #fff; text-align: left; }
+  .p-svc__text { --fs: 2rem; --lh: 4rem; --mt: 6rem; }
+  .p-svc__subttl, .p-svc--03 .p-svc__subttl { --fs: 4rem; --lh: 4.752rem; --mt: 20rem; }
+  .p-svc__grid { margin-top: 6rem; gap: 4rem; grid-template-columns: repeat(2, 48rem); }
+  .p-svc .c-goldgrid__item { min-height: 16rem; font-size: 3rem; line-height: 4rem; }
+  .p-svc__subttl--q { --mt: 16rem; }
+  .p-svc__cases { width: 100rem; margin: 6rem auto 0; }
+
+  .c-q { border-color: #666; }
+  .c-q + .c-q { margin-top: 6rem; }
+  .c-q__head { padding-right: 8rem; border-bottom-color: #666; }
+  .c-q__icon { width: 8rem; border-left: .5px solid #666; }
+  .c-q__icon::before { width: 1.414rem; height: 1.414rem; border-width: 1px 0 0 1px; }
+  .c-q__issue { --fs: 2.6rem; --lh: 4.4rem; padding: calc(3.6rem - 1px) 2rem 3.5rem calc(3.6rem - 1px); }
+  .c-q__inner { display: grid; grid-template-columns: 16rem 1fr; gap: 0 3rem; padding: 4rem calc(3.6rem - 1px) calc(3.6rem - 1px); }
+  .c-q__label { width: 16rem; height: 16rem; align-self: start; border-color: #666; font-size: 2.4rem; }
+  .c-q__ttl { --fs: 3rem; --lh: 4rem; --mt: 0rem; }
+  .c-q__text { --fs: 2rem; --lh: 4rem; --mt: 3rem; }
+}
+.p-svch__catch .c-svgtxt.u-pcb { display: none; }
+.c-q__issue { padding-right: 2.184rem; } /* 文字の幅をデザインの258pxに合わせる */
+@media (min-width: 1024px) {
+  .p-svch__catch .c-svgtxt.u-pcb { display: inline-block; }
+  .p-svch__catch .c-svgtxt.u-spb { display: none; }
+  .c-q__issue { padding-right: 2rem; }
+}
+.p-svc__num, .p-svcttl__three { font-feature-settings: "onum" 1; font-variant-numeric: oldstyle-nums; } /* デザインと同じオールドスタイル数字 */
+.page-juku .p-svch__catch .u-pcb + .u-spb { margin-top: 1.456rem; }
+.c-q__issue { font-feature-settings: normal; } /* デザインと同じ字幅（プロポーショナルなし）で改行位置をそろえる */
+@media (min-width: 1024px) { .page-juku .p-svch__catch .u-pcb + .u-spb { margin-top: 0; } }
+.c-q__issue { font-feature-settings: "palt"; }
+@media (min-width: 1024px) { .p-svc .p-svc__subttl.p-svc__subttl--q { --mt: 16rem; } }
+/* ヒーロー写真：デザインの配置どおり（SPは専用の切り抜き、PCは上端合わせ） */
+.p-svch__bg picture { display: block; width: 100%; height: 100%; }
+.p-svch__bg img { object-position: 50% 50%; }
+@media (min-width: 1024px) { .p-svch__bg img { object-position: 50% 0; } }
+/* 学校法人SP：キャッチが2行のぶん、「強み」見出しを42px上に（デザインどおり） */
+.page-school .p-svcttl { padding-top: 8.84rem; }
+.page-school .p-svcttl__wm { top: 4.2273rem; }
+@media (min-width: 1024px) { .page-school .p-svcttl { padding-top: 33.1rem; } .page-school .p-svcttl__wm { top: 15.735rem; } }
+@media (min-width: 1024px) {
+  /* PC：ヒーローは高さ930px（学校法人デザインに統一） */
+  .p-svch { height: 93rem; }
+}
+/* 改行位置をイラレのデザインと一致させる（行末で強制改行＋両端揃え、最終行のみ左揃え）
+   SPは文字サイズが画面幅に比例する507pxまで、PCは1024px以上で有効 */
+br.u-spl, br.u-pcl { display: none; }
+@media (max-width: 507px) {
+  br.u-spl { display: inline; }
+  .u-jl-sp { text-align: justify; text-align-last: justify; }
+  .u-jl-sp .u-spfin { display: inline-block; width: 100%; text-align: left; text-align-last: left; }
 }
 @media (min-width: 1024px) {
-  .page-top #js-hero > div.p-hero__body:nth-child(3) { padding: 0 0 0 8.7rem !important; margin-top: var(--fv-top, 17.53rem) !important; }
-  .page-top .p-hero__sub { font-size: 2.76rem; }
-  .page-top .p-hero__logo { margin-top: var(--fv-logo, 4.61rem); }
-  .page-top .p-hero__logo img { width: 54.5rem; }
-  .page-top .p-hero__body p.p-hero__lead { margin-top: var(--fv-lead, 6.52rem); margin-bottom: 0 !important; font-size: 2.55rem; line-height: 5.25rem; font-weight: var(--fv-lw, 500); }
-  .page-top #js-hero > div.p-hero__body:nth-child(3) > p.p-hero__catch:nth-child(3) { margin-top: var(--fv-catch, 10.26rem) !important; margin-bottom: 0 !important; font-size: 8.6rem; }
-  .page-top .p-hero__catch .c-mark + br + .c-mark { margin-top: 1.68rem; }
+  br.u-pcl { display: inline; }
+  .u-jl-pc { text-align: justify; text-align-last: justify; }
+  .u-jl-pc .u-pcfin { display: inline-block; width: 100%; text-align: left; text-align-last: left; }
 }
-/* FV 写真：全体を暗くする（デザインに合わせる） */
-.page-top .p-hero::after { background: linear-gradient(90deg, rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .8) 45%, rgba(0, 0, 0, .78) 100%); }
-/* FV 1枚目の写真：デザインと同じ寄りと位置（横長の画面のみ。縦に余る画面では従来どおり全面に敷く） */
-@media (min-width: 1024px) and (min-aspect-ratio: 17/10) {
-  .page-top .p-hero__slide:first-child img {
-    position: absolute; left: 0; top: 0; width: 116.82%; height: auto; max-width: none;
-    margin: -19.85% 0 0 -3.925%; object-fit: fill; transform-origin: 63.63% 34.42%;
-  }
-}
+@media (max-width: 507px) { .p-svcpage .u-jl-sp .u-tt-sp { letter-spacing: -.01em; } }
+@media (min-width: 1024px) { .p-svcpage .u-jl-pc .u-tt-pc { letter-spacing: -.01em; } }

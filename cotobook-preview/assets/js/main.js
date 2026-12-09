@@ -266,6 +266,11 @@
      FV スライド（6枚想定）
      ------------------------------------------------------------------ */
   function initHeroSlides() {
+    // キャッチの金の箱を写真と「差の絶対値」で重ねる（SVGフィルターを背景に使えるChromium系のみ。他は単色の金）
+    var ua = navigator.userAgent;
+    if (/(Chrome|Chromium)\/\d+/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua) && window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'url(#fv-diff)')) {
+      $('#js-hero').addClass('has-fvdiff');
+    }
     var $slides = $('#js-hero-slides .p-hero__slide');
     var $dots = $('#js-hero-dots span');
     if ($slides.length < 2) { return; }

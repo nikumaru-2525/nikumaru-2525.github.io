@@ -317,6 +317,47 @@
   }
 
   /* ------------------------------------------------------------------
+     文字ボックスの下の写真をくり抜く
+     文字ボックス自体は透明にし、写真と重なる部分だけ写真を抜く。
+     後ろで動く煙の背景がそのまま見えるので、ボックスと背景が完全に一致する
+     ------------------------------------------------------------------ */
+  function initCutout() {
+    var pairs = [['.p-svc__box', '.p-svc__photo'], ['.p-point__body', '.p-point__photo']];
+    var list = [];
+    pairs.forEach(function (pr) {
+      document.querySelectorAll(pr[0]).forEach(function (box) {
+        var photo = box.parentElement.querySelector(pr[1]);
+        if (photo) { list.push([box, photo]); }
+      });
+    });
+    if (!list.length) { return; }
+    // offsetParent 基準の位置（スクロールイン中の transform の影響を受けない）
+    function pos(el, base) {
+      var x = 0, y = 0, e = el;
+      while (e && e !== base) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+      return [x, y];
+    }
+    function update() {
+      list.forEach(function (it) {
+        var box = it[0], photo = it[1], base = box.offsetParent;
+        var b = pos(box, base), f = pos(photo, base);
+        var fw = photo.offsetWidth, fh = photo.offsetHeight;
+        var x1 = Math.max(0, b[0] - f[0]), y1 = Math.max(0, b[1] - f[1]);
+        var x2 = Math.min(fw, b[0] + box.offsetWidth - f[0]), y2 = Math.min(fh, b[1] + box.offsetHeight - f[1]);
+        if (x2 - x1 < 1 || y2 - y1 < 1) { photo.style.clipPath = ''; return; }
+        photo.style.clipPath = 'path(evenodd, "M0 0H' + fw + 'V' + fh + 'H0Z M' + x1 + ' ' + y1 + 'H' + x2 + 'V' + y2 + 'H' + x1 + 'Z")';
+      });
+    }
+    update();
+    $win.on('resize load', update);
+    if (window.ResizeObserver) {
+      var ro = new ResizeObserver(update);
+      list.forEach(function (it) { ro.observe(it[0]); ro.observe(it[1]); });
+    }
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(update); }
+  }
+
+  /* ------------------------------------------------------------------
      アコーディオン（ケーススタディ）
      ------------------------------------------------------------------ */
   function initAccordion() {
@@ -548,6 +589,7 @@
     initHeroSlides();
     initCardsBar();
     initAccordion();
+    initCutout();
     initSelect();
     initForm();
     initMessage();

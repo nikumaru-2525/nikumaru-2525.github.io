@@ -2475,3 +2475,6 @@ body * { text-box: trim-both cap alphabetic; }
   .c-q__text { --fs: 2rem; --lh: 4rem; --mt: 3rem; }
 }
 @media (min-width: 1024px) { .page-juku .p-svc--03 .p-svc__label { margin-left: .3rem; } }
+
+/* 文字ボックスは透明にし、重なる写真側をくり抜く（main.js initCutout）。後ろで動く煙の背景がそのまま見える */
+.p-svc__box, .p-point__body { background: transparent; }

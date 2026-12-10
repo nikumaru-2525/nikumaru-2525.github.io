@@ -52,7 +52,13 @@
 
 <main class="p-svcpage">
   <section class="p-svch" id="js-lhero">
-    <div class="p-svch__bg" aria-hidden="true"><picture><source media="(max-width: 1023px)" srcset="assets/img/lower-hero-sp.jpg" width="750" height="1334"><img src="assets/img/lower-hero.jpg" alt="" width="2400" height="1292" fetchpriority="high"></picture></div>
+    <!-- 背景写真：全ページ共通（4枚 / 6秒ごとにフェード）。SPは縦長の写真に切り替え -->
+    <div class="p-hero__slides" id="js-hero-slides">
+      <div class="p-hero__slide is-active"><picture><source media="(max-width: 1023px)" srcset="assets/img/fv-sp-01.jpg" width="750" height="1334"><img src="assets/img/fv-pc-01.jpg" alt="" fetchpriority="high" width="2576" height="1386"></picture></div>
+      <div class="p-hero__slide"><picture><source media="(max-width: 1023px)" srcset="assets/img/fv-sp-02.jpg" width="750" height="1334"><img src="assets/img/fv-pc-02.jpg" alt="" loading="lazy" width="2576" height="1386"></picture></div>
+      <div class="p-hero__slide"><picture><source media="(max-width: 1023px)" srcset="assets/img/fv-sp-03.jpg" width="750" height="1334"><img src="assets/img/fv-pc-03.jpg" alt="" loading="lazy" width="2576" height="1386"></picture></div>
+      <div class="p-hero__slide"><picture><source media="(max-width: 1023px)" srcset="assets/img/fv-sp-04.jpg" width="750" height="1334"><img src="assets/img/fv-pc-04.jpg" alt="" loading="lazy" width="2576" height="1386"></picture></div>
+    </div>
     <div class="p-svch__body">
       <p class="p-svch__label js-hero-in">学校法人向けサービス</p>
       <h1 class="p-svch__catch js-hero-in"><img class="c-svgtxt" src="assets/img/txt/catch-school-01.svg" alt="学校法人の人材課題に、" width="667" height="66"><br><img class="c-svgtxt" src="assets/img/txt/catch-school-02.svg" alt="これまでにない選択肢を。" width="659" height="66"></h1>

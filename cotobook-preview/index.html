@@ -94,12 +94,12 @@
   <!-- FV -->
 <svg class="u-sr" aria-hidden="true" focusable="false" width="0" height="0"><filter id="fv-diff" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="matrix" values="-1 0 0 0 0.8078  0 -1 0 0 0.6863  0 0 -1 0 0.3882  0 0 0 0 1"/></filter></svg>
   <section class="p-hero" id="js-hero">
-    <!-- 背景写真：.p-hero__slide を追加・差し替え（4枚 / 6秒ごとにフェード） -->
+    <!-- 背景写真：全ページ共通（4枚 / 6秒ごとにフェード）。SPは縦長の写真に切り替え -->
     <div class="p-hero__slides" id="js-hero-slides">
-        <div class="p-hero__slide is-active"><img src="assets/img/fv01.jpg" alt="" style="object-position:50% 30%" fetchpriority="high" width="2400" height="1600"></div>
-        <div class="p-hero__slide"><img src="assets/img/fv02.jpg" alt="" style="object-position:50% 40%" loading="lazy" width="2400" height="1600"></div>
-        <div class="p-hero__slide"><img src="assets/img/fv03.jpg" alt="" style="object-position:55% 40%" loading="lazy" width="2400" height="1600"></div>
-        <div class="p-hero__slide"><img src="assets/img/fv05.jpg" alt="" style="object-position:60% 35%" loading="lazy" width="2400" height="1600"></div>
+      <div class="p-hero__slide is-active"><picture><source media="(max-width: 1023px)" srcset="assets/img/fv-sp-01.jpg" width="750" height="1334"><img src="assets/img/fv-pc-01.jpg" alt="" fetchpriority="high" width="2576" height="1386"></picture></div>
+      <div class="p-hero__slide"><picture><source media="(max-width: 1023px)" srcset="assets/img/fv-sp-02.jpg" width="750" height="1334"><img src="assets/img/fv-pc-02.jpg" alt="" loading="lazy" width="2576" height="1386"></picture></div>
+      <div class="p-hero__slide"><picture><source media="(max-width: 1023px)" srcset="assets/img/fv-sp-03.jpg" width="750" height="1334"><img src="assets/img/fv-pc-03.jpg" alt="" loading="lazy" width="2576" height="1386"></picture></div>
+      <div class="p-hero__slide"><picture><source media="(max-width: 1023px)" srcset="assets/img/fv-sp-04.jpg" width="750" height="1334"><img src="assets/img/fv-pc-04.jpg" alt="" loading="lazy" width="2576" height="1386"></picture></div>
     </div>
     <div class="p-hero__body">
       <h1>

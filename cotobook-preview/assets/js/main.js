@@ -259,7 +259,7 @@
   function initLowerHero() {
     var $h = $('#js-lhero');
     if (!$h.length) { return; }
-    setTimeout(function () { $h.addClass('is-start'); }, 250);
+    setTimeout(function () { $h.addClass('is-start'); $(document).trigger('hero:start'); }, 250);
   }
 
   /* ------------------------------------------------------------------
@@ -336,7 +336,7 @@
     }
     function stop() { clearInterval(timer); timer = null; }
     $(document).on('hero:start', start);
-    document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); } else if ($('#js-hero').hasClass('is-start')) { start(); } });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { stop(); } else if ($('#js-hero, #js-lhero').hasClass('is-start')) { start(); } });
   }
 
   /* ------------------------------------------------------------------

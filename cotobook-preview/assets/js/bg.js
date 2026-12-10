@@ -9,8 +9,10 @@
 
   /* ---------- FV の写真にも粒子を重ねる（正規分布のノイズ画像を作って並べる） ---------- */
   (function () {
-    var hero = document.querySelector('.p-hero');
-    if (!hero) { return; }
+    var hero = document.querySelector('.p-hero, .p-svch');
+    // 下層ページの写真（ヒーローの写真・本文中の写真）にも同じ粒子を重ねる
+    var photos = document.querySelectorAll('.p-svch__bg, .page-recruit figure.c-reveal');
+    if (!hero && !photos.length) { return; }
     var N = 256, c = document.createElement('canvas');
     c.width = c.height = N;
     var x = c.getContext('2d');
@@ -24,12 +26,16 @@
       d[i * 4 + 3] = 255;
     }
     x.putImageData(img, 0, 0);
-    var el = document.createElement('div');
-    el.className = 'c-grain';
-    el.setAttribute('aria-hidden', 'true');
-    el.style.backgroundImage = 'url(' + c.toDataURL('image/png') + ')';
-    var body = hero.querySelector('.p-hero__body');
-    hero.insertBefore(el, body);
+    var url = 'url(' + c.toDataURL('image/png') + ')';
+    function grain(cls) {
+      var el = document.createElement('div');
+      el.className = cls;
+      el.setAttribute('aria-hidden', 'true');
+      el.style.backgroundImage = url;
+      return el;
+    }
+    if (hero) { hero.insertBefore(grain('c-grain'), hero.querySelector('.p-hero__body, .p-svch__body')); }
+    for (var k = 0; k < photos.length; k++) { photos[k].appendChild(grain('c-grain c-grain--in')); }
   })();
 
   var canvas = document.createElement('canvas');

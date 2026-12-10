@@ -629,7 +629,7 @@ html.is-scroll .p-result.is-active { position: relative; }
 .c-start { --anim: pop; --d: .6s; }
 
 /* 待機中のゆるい動き（操作できない羊・吹き出しは、ホバーではなく常時ゆっくり） */
-.p-top.is-idle .p-top__sheep { animation: bleat 2.4s ease-in-out infinite; }
+.p-top.is-idle .p-top__sheep { animation: bleat 4.8s ease-in-out infinite; }
 .p-top.is-idle .p-top__bubble { animation: floaty 3.2s ease-in-out infinite; }
 @keyframes bleat { 0%, 100% { transform: rotate(0); } 12% { transform: rotate(-3deg) translateY(-.2rem); } 24% { transform: rotate(1deg); } 32% { transform: rotate(-1.5deg) translateY(-.1rem); } 44% { transform: rotate(0); } }
 @keyframes floaty { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-.4rem) rotate(-2deg); } }

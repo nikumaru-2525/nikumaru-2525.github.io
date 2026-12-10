@@ -545,7 +545,7 @@
       s += '<line x1="' + a[0].toFixed(2) + '" y1="' + a[1].toFixed(2) + '" x2="' + b[0].toFixed(2) + '" y2="' + b[1].toFixed(2) + '" stroke="#ffce92" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5.026"/>';
     }
     if (withData) {
-      s += '<polygon class="js-poly" points="' + ptsAttr(hexPts(0)) + '" fill="#e88121" fill-opacity=".62" stroke="#ea5504" stroke-width="2" stroke-linejoin="round"/>';
+      s += '<polygon class="js-poly" points="' + ptsAttr(hexPts(0)) + '" fill="#e88121" fill-opacity=".62" stroke="#ea5504" stroke-width="1.4" stroke-linejoin="round"/>';
       for (i = 0; i < 6; i++) { s += '<circle class="js-vtx" cx="' + RC.x + '" cy="' + RC.y + '" r="2.5" fill="#ea5504"/>'; }
     }
     $('.js-radar').html(s);

@@ -3052,3 +3052,8 @@ br.u-spl, br.u-pcl { display: none; }
 .p-privacy__list li { position: relative; padding-left: 1em; text-box: normal; text-box-trim: none; }
 .p-privacy__list li::before { content: "・"; position: absolute; left: 0; }
 @media (min-width: 1024px) { .p-privacy__list { font-size: max(1.6rem, 12px); } }
+/* 「柔軟に働く。〜」見出し：裁量のブロックと同じく、帯を敷かずに写真の左上を見出しの範囲＋余白5remぶん切り欠いて、文字を背景の上に置く */
+@media (min-width: 1024px) {
+  .page-recruit .p-rec-flex__line::before { content: none; }
+  .page-recruit .p-rec-flex__photo1 { clip-path: polygon(15.4% 0, 100% 0, 100% 100%, 0 100%, 0 67.3%, 15.4% 67.3%); }
+}

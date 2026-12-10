@@ -2725,3 +2725,5 @@ br.u-spl, br.u-pcl { display: none; }
   .p-message__ttl .c-mark + br + .c-mark { margin-top: 2.1rem; }
   .p-message__ttl .c-mark .c-svgtxt { height: 5rem; }
 }
+/* サービスカードの丸ボタン：矢印を円の中心に置き、ホバー時も中心から動かさない */
+.p-scard .c-circle::before, .p-scard:hover .c-circle::before { transform: translate(-29%, 6%) rotate(45deg); }

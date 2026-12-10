@@ -2787,3 +2787,233 @@ br.u-spl, br.u-pcl { display: none; }
   .p-form__alert { margin-top: 3.6rem; font-size: max(1.5rem, 12px); }
   .page-contact .p-form__submit { margin-top: 1.4rem; }
 }
+
+/* ==========================================================================
+   採用情報（261210_採用情報.ai）
+   文字の位置は学校法人・学習塾と同じく「仮想ボディ上端」基準（--fs/--lh/--mt/--mb）
+   ========================================================================== */
+.p-recpage { --gold: #ceaf63; }
+.p-recpage, .p-recpage * { text-box: none; }
+.p-recpage :is(p, h1, h2, h3, li, span, dt, dd, small, em, a) { letter-spacing: 0; }
+.p-rhero__lead, .p-rec-intro__text p, .p-rec-pvm__ttl, .p-rec-pvm__ja, .p-rec-pvm__text, .p-rec-job__label, .p-rec-job__name,
+.p-rec-job__ttl, .p-rec-job__text, .p-rec-point__ttl, .p-rec-point__text, .p-rec-flex__text p, .p-rec-wanted__ttl, .p-rec-cta__ttl, .p-rec-cta__text {
+  font-size: var(--fs); line-height: var(--lh);
+  margin-top: calc(var(--mt, 0rem) - (var(--lh) / 2 - .4475 * var(--fs)));
+  margin-bottom: calc(var(--mb, 0rem) - (var(--lh) / 2 - .5525 * var(--fs)));
+}
+.p-recpage .c-svgtxt { display: inline-block; width: auto; vertical-align: top; }
+.p-recpage img { display: block; }
+.p-recpage .c-svgtxt { display: inline-block; }
+
+/* 共通ボタン */
+.p-rec-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 6.24rem; font-weight: 700; font-size: 1.872rem; line-height: 1; transition: background-color .3s, color .3s, border-color .3s; }
+.p-rec-btn--black { background: #000; color: #fff; }
+.p-rec-btn--line { height: 6.032rem; border: 1px solid #666; color: #fff; font-size: 1.664rem; }
+@media (hover: hover) {
+  .p-rec-btn--black:hover { background: var(--gold); color: #000; }
+  .p-rec-btn--line:hover { background: #fff; border-color: #fff; color: #000; }
+}
+
+/* --- FV（トップページのFVを流用。文字は採用情報のもの） --- */
+.p-hero--rec { align-items: flex-start; }
+.p-hero--rec .p-hero__body { padding: 22.52rem 2.08rem 0; margin: 0; }
+.p-rhero__catch { line-height: 0; }
+.p-rhero__catch .c-svgtxt { height: 2.704rem; }
+.p-rhero__catch br + .c-svgtxt { margin-top: 1.456rem; }
+.p-rhero__lead { --fs: 1.456rem; --lh: 2.912rem; --mt: 4.264rem; font-weight: 500; color: #fff; }
+
+/* --- 教育を、人材の側から変えていく。 --- */
+.p-rec-intro { position: relative; padding: 8.32rem 2.08rem 0; }
+.p-rec-intro__catch { line-height: 0; }
+.p-rec-intro__catch .c-svgtxt { height: 3.12rem; }
+.p-rec-intro__catch br + .c-svgtxt { margin-top: 1.56rem; }
+.p-rec-intro__text p { --fs: 1.456rem; --lh: 2.912rem; --mt: 3.12rem; font-weight: 500; text-align: justify; }
+.p-rec-intro__text p + p { --mt: 4.368rem; }
+.p-rec-intro__photo { height: 40.87rem; margin-top: 4.193rem; }
+
+/* --- わたしたちが目指すもの --- */
+.p-rec-pvm { padding: 0 2.08rem; }
+.p-rec-pvm__ttl { --fs: 2.08rem; --lh: 2.08rem; --mt: 10.5rem; font-weight: 700; text-align: center; }
+.p-rec-pvm__item { padding-bottom: 4.16rem; text-align: center; }
+.p-rec-pvm__item + .p-rec-pvm__item { border-top: .5px solid #666; }
+.p-rec-pvm__en { display: block; margin-top: 3.942rem; color: var(--gold); font-family: "Playfair Display", serif; font-style: italic; font-weight: 400; font-size: 5.2rem; line-height: 1; }
+.p-rec-pvm__item + .p-rec-pvm__item .p-rec-pvm__en { margin-top: 3.89rem; }
+.p-rec-pvm__ja { --fs: 1.664rem; --lh: 1.664rem; --mt: 1.362rem; display: block; font-weight: 700; }
+.p-rec-pvm__text { --fs: 1.872rem; --lh: 3.12rem; --mt: 2.496rem; font-weight: 700; }
+
+/* --- 募集職種 --- */
+.p-rec-job { margin-top: 4.056rem; padding: 4.16rem 2.08rem; background: #fff; color: #000; }
+.p-rec-job__label { --fs: 1.664rem; --lh: 1.664rem; display: block; width: fit-content; padding: 0.624rem; background: var(--gold); font-weight: 700; margin: 0; }
+.p-rec-job__name { --fs: 2.496rem; --lh: 3.328rem; --mt: 2.184rem; font-weight: 700; }
+.p-rec-job__name small { font-size: .8334em; vertical-align: .1em; }
+.p-rec-job__btn { margin-top: 3.016rem; }
+.p-rec-job__photo { height: 23.18rem; margin-top: 3.12rem; }
+.p-rec-job__ttl { --fs: 2.08rem; --lh: 3.12rem; --mt: 3.234rem; font-weight: 700; }
+.p-rec-job__text { --fs: 1.456rem; --lh: 2.912rem; --mt: 3.016rem; font-weight: 500; text-align: justify; }
+
+/* --- 3つの魅力（写真の角を文字の枠で切り欠く） --- */
+.p-rec-points { padding-top: 1px; }
+.p-rec-points__ttl { margin-top: var(--rec-pt-mt, 8.528rem); font-weight: 700; font-size: 3.328rem; line-height: 1; text-align: center; white-space: nowrap; }
+.p-rec-points__a { font-size: .5938em; }
+.p-rec-points__three { font-family: "Playfair Display", serif; font-style: italic; font-weight: 400; font-size: 1.875em; color: #c9ab62; line-height: 0; }
+.p-rec-points__ttl em { font-style: normal; color: #c9ab62; }
+.p-rec-point { position: relative; }
+.p-rec-point__photo { width: 31.2rem; height: 20.8rem; }
+.p-rec-point__body { position: relative; padding: 3.12rem 2.08rem; }
+.p-rec-point--1, .p-rec-point--3 { margin-top: 6.24rem; }
+.p-rec-point--1 { margin-top: var(--rec-p1-mt, 6.032rem); }
+.p-rec-point--1 .p-rec-point__photo, .p-rec-point--3 .p-rec-point__photo { clip-path: polygon(0 0, 100% 0, 100% 80.5%, 20% 80.5%, 20% 100%, 0 100%); }
+.p-rec-point--1 .p-rec-point__body, .p-rec-point--3 .p-rec-point__body { margin: -4.056rem 0 0 6.24rem; }
+.p-rec-point--2 { margin-top: 6.24rem; }
+.p-rec-point--2 .p-rec-point__photo { margin-left: 5.72rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 90% 100%, 90% 80.5%, 0 80.5%); }
+.p-rec-point--2 .p-rec-point__body { width: 33.8rem; margin-top: -4.056rem; padding-right: 3.12rem; }
+.p-rec-point__ttl { --fs: 2.08rem; --lh: 3.12rem; font-weight: 700; }
+.p-rec-point__text { --fs: 1.456rem; --lh: 2.912rem; --mt: 2.912rem; font-weight: 500; text-align: justify; }
+
+/* --- 柔軟に働く。 --- */
+.p-rec-flex { position: relative; padding: 10.3rem 2.08rem 0; }
+.p-rec-flex__ttl { font-weight: 700; font-size: 2.496rem; line-height: 3.744rem; margin: -0.624rem 0 -0.493rem; }
+.p-rec-flex__ttl br { display: none; }
+.p-rec-flex__line { display: block; }
+.p-rec-flex__text p { --fs: 1.456rem; --lh: 2.912rem; --mt: 4.16rem; font-weight: 500; text-align: justify; }
+.p-rec-flex__text p + p { --mt: 4.368rem; }
+.p-rec-flex__photos { position: relative; height: 27.81rem; margin-top: 4.16rem; }
+.p-rec-flex__photo1 { position: absolute; left: 0; top: 0; width: 25.64rem; height: 17.09rem; }
+.p-rec-flex__photo2 { position: absolute; left: 13.86rem; top: 13.83rem; width: 20.98rem; height: 13.98rem; }
+
+/* --- こんな方と、一緒に働きたい。 --- */
+.p-rec-wanted { padding: 0 2.08rem; }
+.p-rec-wanted__ttl { --fs: 2.08rem; --lh: 2.08rem; --mt: 10.57rem; font-weight: 700; text-align: center; }
+.p-rec-wanted__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.04rem 1.092rem; margin-top: 2.08rem; }
+.p-rec-wanted__grid li { display: flex; align-items: center; justify-content: center; height: 9.984rem; background: var(--gold); color: #000; font-weight: 700; font-size: 1.456rem; line-height: 2.08rem; text-align: center; }
+
+/* --- あなたの経験を、教育の次の可能性へ。 --- */
+.p-rec-cta { padding: 11.54rem 2.08rem 8.362rem; }
+.p-rec-cta__photo { height: 23.18rem; }
+.p-rec-cta__ttl { --fs: 2.08rem; --lh: 3.12rem; --mt: 3.13rem; font-weight: 700; }
+.p-rec-cta__text { --fs: 1.456rem; --lh: 2.912rem; --mt: 3.016rem; font-weight: 500; text-align: justify; }
+.p-rec-cta__btn { margin-top: 4.16rem; }
+
+/* pc */
+@media (min-width: 1024px) {
+  .p-rec-btn { height: 7rem; font-size: 2rem; }
+  .p-rec-btn--line { height: 7rem; border-color: #fff; font-size: 2rem; }
+  .p-hero--rec::after { background: rgba(0, 0, 0, .8); }
+  .p-hero--rec .p-hero__body { padding: 0 0 0 21.51rem; margin-top: 29.72rem; }
+  .p-rhero__catch .c-svgtxt { height: 6.624rem; }
+  .p-rhero__catch br + .c-svgtxt { margin-top: 3.896rem; }
+  .p-rhero__lead { --fs: 2.2rem; --lh: 6.6rem; --mt: 8.336rem; margin-left: .2rem; }
+
+  .p-rec-intro { display: flex; justify-content: space-between; align-items: flex-start; padding: 30.4rem 15rem 0; }
+  .p-rec-intro__body { margin-top: 6.47rem; }
+  .p-rec-intro__catch .c-svgtxt { height: 6rem; }
+  .p-rec-intro__catch br + .c-svgtxt { margin-top: 4rem; }
+  .p-rec-intro__text p { --fs: 2.2rem; --lh: 6.6rem; --mt: 8.93rem; text-align: left; }
+  .p-rec-intro__text p + p { --mt: 4.4rem; }
+  .p-rec-intro__photo { flex: none; width: 64rem; height: 75rem; margin-top: 0; }
+
+  .p-rec-pvm { padding: 0 0 30rem; }
+  .p-rec-pvm__ttl { --fs: 4rem; --lh: 4rem; --mt: 32.3rem; }
+  .p-rec-pvm__list { display: grid; grid-template-columns: repeat(3, 43.7rem); justify-content: center; margin-top: 7.3rem; }
+  .p-rec-pvm__item { padding-bottom: 0; }
+  .p-rec-pvm__item + .p-rec-pvm__item { border-top: 0; border-left: .5px solid #666; }
+  .p-rec-pvm__en, .p-rec-pvm__item + .p-rec-pvm__item .p-rec-pvm__en { margin-top: -.39rem; font-size: 8rem; }
+  .p-rec-pvm__ja { --fs: 2.4rem; --lh: 2.4rem; --mt: 2.89rem; }
+  .p-rec-pvm__text { --fs: 3rem; --lh: 5rem; --mt: 5.4rem; }
+
+  .p-rec-job { display: grid; grid-template-columns: 54.55rem 48rem 1fr; align-items: start; margin-top: 0; padding: 10rem 10.2rem 10rem 10rem; }
+  .p-rec-job__head { padding-top: 1.11rem; }
+  .p-rec-job__label { --fs: 2.4rem; --lh: 2.4rem; padding: 1rem; }
+  .p-rec-job__name { --fs: 4rem; --lh: 6rem; --mt: 2.39rem; }
+  .p-rec-job__name small { font-size: .75em; vertical-align: .127em; }
+  .p-rec-job__btn { width: 40rem; margin-top: 5.3rem; }
+  .p-rec-job__photo { width: 48rem; height: 32rem; margin-top: 0; }
+  .p-rec-job__body { padding-left: 5.05rem; }
+  .p-rec-job__ttl { --fs: 3.2rem; --lh: 5rem; --mt: 1.2rem; }
+  .p-rec-job__text { --fs: 2rem; --lh: 4rem; --mt: 4rem; }
+
+  .p-rec-points__ttl { --rec-pt-mt: 41rem; font-size: 5rem; }
+  .p-rec-points__a { font-size: 1em; }
+  .p-rec-points__three { font-size: 1.8em; }
+  .p-rec-point { width: 105rem; }
+  .p-rec-point__photo { width: 60rem; height: 40rem; }
+  .p-rec-point__body { width: 63rem; padding: 5rem; }
+  .p-rec-point--1 { --rec-p1-mt: 11.6rem; }
+  .p-rec-point--1, .p-rec-point--3 { margin-left: 36.4rem; }
+  .p-rec-point--2, .p-rec-point--3 { margin-top: 9rem; }
+  .p-rec-point--2 { margin-left: 31.4rem; }
+  .p-rec-point--1 .p-rec-point__photo, .p-rec-point--3 .p-rec-point__photo { clip-path: polygon(0 0, 100% 0, 100% 31.5%, 70% 31.5%, 70% 100%, 0 100%); }
+  .p-rec-point--1 .p-rec-point__body, .p-rec-point--3 .p-rec-point__body { margin: -27.4rem 0 0 42rem; }
+  .p-rec-point--2 .p-rec-point__photo { margin-left: 45rem; clip-path: polygon(0 0, 100% 0, 100% 100%, 30% 100%, 30% 31.5%, 0 31.5%); }
+  .p-rec-point--2 .p-rec-point__body { width: 63rem; margin-top: -27.4rem; padding-right: 5rem; }
+  .p-rec-point__ttl { --fs: 3rem; --lh: 4.8rem; }
+  .p-rec-point__text { --fs: 2rem; --lh: 4rem; --mt: 5.4rem; }
+
+  .p-rec-flex { min-height: 71.6rem; padding: 27rem 0 0 13rem; }
+  .p-rec-flex__body { position: relative; z-index: 2; }
+  .p-rec-flex__ttl { margin: 0; font-size: 5rem; line-height: 5rem; }
+  .p-rec-flex__line { width: fit-content; padding: 1.74rem 0 2.26rem 2rem; background: #000; font-feature-settings: "palt"; }
+  .p-rec-flex__line:last-of-type { margin-top: -.2rem; }
+  .p-rec-flex__text { padding-left: 2rem; }
+  .p-rec-flex__text p { --fs: 2rem; --lh: 6rem; --mt: 7.68rem; text-align: left; }
+  .p-rec-flex__text p + p { --mt: 4rem; }
+  .p-rec-flex__photos { position: absolute; inset: 0; height: auto; margin: 0; }
+  .p-rec-flex__photo1 { left: 68.1rem; top: 19rem; width: 66rem; height: 44rem; }
+  .p-rec-flex__photo2 { left: 103.8rem; top: 54.6rem; width: 54rem; height: 36rem; }
+
+  .p-rec-wanted { padding: 0; }
+  .p-rec-wanted__ttl { --fs: 4rem; --lh: 4rem; --mt: 43.2rem; }
+  .p-rec-wanted__grid { grid-template-columns: repeat(2, 48rem); justify-content: center; gap: 4rem; margin-top: 6.2rem; }
+  .p-rec-wanted__grid li { height: 20rem; font-size: 3rem; line-height: 4rem; }
+
+  .p-rec-cta { display: flex; align-items: flex-start; padding: 14.3rem 15rem 19.9rem; }
+  .p-rec-cta__photo { flex: none; width: 66rem; height: 44rem; }
+  .p-rec-cta__body { margin-left: 7rem; }
+  .p-rec-cta__ttl { --fs: 4rem; --lh: 6rem; --mt: 4.7rem; }
+  .p-rec-cta__text { --fs: 2rem; --lh: 4rem; --mt: 5rem; text-align: left; }
+  .p-rec-cta__btn { width: 40rem; margin-top: 6rem; }
+}
+.p-rec-cta__photo picture { display: block; width: 100%; height: 100%; }
+
+/* ==========================================================================
+   フッター（261210デザイン：SP：全ページ共通（学校法人・採用情報SP）／PC：採用情報のみ（他ページのPCは各デザインどおり従来のまま））
+   ========================================================================== */
+@media (max-width: 1023px) {
+  #js-footer#js-footer, #js-footer#js-footer * { text-box: none; }
+  #js-footer#js-footer { display: block !important; margin: 0 !important; border-top: .5px solid #666 !important; padding: 5.533rem 2.08rem 6.24rem !important; }
+  #js-footer#js-footer .l-footer__brand { margin: 0 !important; }
+  #js-footer#js-footer .l-footer__logo { font-size: 4.368rem; line-height: 1; letter-spacing: .006em; margin: 0 !important; }
+  #js-footer#js-footer .l-footer__copy { font-size: 0.936rem; line-height: 1; letter-spacing: 0; margin: 0.8112rem 0 0 !important; }
+  #js-footer#js-footer .l-footer__nav { margin: 5.28rem 0 0 !important; }
+  #js-footer#js-footer .l-footer__nav ul { display: grid; grid-template-columns: 18.41rem 1fr; gap: 3.016rem 0; }
+  #js-footer#js-footer .l-footer__nav li { margin: 0 !important; padding: 0 !important; line-height: 1; }
+  #js-footer#js-footer .l-footer__nav li:nth-child(5) { margin-top: 0.104rem !important; }
+  #js-footer#js-footer .l-footer__nav a { display: block; font-size: 1.352rem; line-height: 1; letter-spacing: 0; font-feature-settings: "palt"; }
+  #js-footer#js-footer .l-footer__cta { margin: 5.275rem 0 0 !important; }
+  #js-footer#js-footer .l-footer__cta .c-btn { width: 100%; min-height: 0; height: 6.24rem; padding: 0 0 0.2621rem !important; border-color: #666; font-size: 1.456rem; line-height: 1; letter-spacing: 0; font-feature-settings: "palt"; }
+}
+/* pc（採用情報） */
+@media (min-width: 1024px) {
+  .page-recruit #js-footer#js-footer, .page-recruit #js-footer#js-footer * { text-box: none; }
+  .page-recruit #js-footer#js-footer { display: block !important; margin: 0 !important; border-top: .5px solid #666 !important; padding: 5.533rem 2.08rem 6.24rem !important; }
+  .page-recruit #js-footer#js-footer .l-footer__brand { margin: 0 !important; }
+  .page-recruit #js-footer#js-footer .l-footer__logo { font-size: 4.368rem; line-height: 1; letter-spacing: .006em; margin: 0 !important; }
+  .page-recruit #js-footer#js-footer .l-footer__copy { font-size: 0.936rem; line-height: 1; letter-spacing: 0; margin: 0.8112rem 0 0 !important; }
+  .page-recruit #js-footer#js-footer .l-footer__nav { margin: 5.28rem 0 0 !important; }
+  .page-recruit #js-footer#js-footer .l-footer__nav ul { display: grid; grid-template-columns: 18.41rem 1fr; gap: 3.016rem 0; }
+  .page-recruit #js-footer#js-footer .l-footer__nav li { margin: 0 !important; padding: 0 !important; line-height: 1; }
+  .page-recruit #js-footer#js-footer .l-footer__nav li:nth-child(5) { margin-top: 0.104rem !important; }
+  .page-recruit #js-footer#js-footer .l-footer__nav a { display: block; font-size: 1.352rem; line-height: 1; letter-spacing: 0; font-feature-settings: "palt"; }
+  .page-recruit #js-footer#js-footer .l-footer__cta { margin: 5.275rem 0 0 !important; }
+  .page-recruit #js-footer#js-footer .l-footer__cta .c-btn { width: 100%; min-height: 0; height: 6.24rem; padding: 0 0 0.2621rem !important; border-color: #666; font-size: 1.456rem; line-height: 1; letter-spacing: 0; font-feature-settings: "palt"; }
+  .page-recruit #js-footer#js-footer { display: grid !important; grid-template-columns: 50.62rem 1fr 27.6rem; align-items: start; gap: 0 !important; border-top-color: #fff !important; padding: 6.338rem 10rem 6.635rem !important; }
+  .page-recruit #js-footer#js-footer .l-footer__brand { grid-row: 1; grid-column: 1; }
+  .page-recruit #js-footer#js-footer .l-footer__logo { font-size: 7.2rem; }
+  .page-recruit #js-footer#js-footer .l-footer__copy { font-size: max(1.2rem, 9px); letter-spacing: .1em; margin-top: 1.577rem !important; }
+  .page-recruit #js-footer#js-footer .l-footer__nav { grid-row: 1; grid-column: 2; margin: 4.37rem 0 0 !important; }
+  .page-recruit #js-footer#js-footer .l-footer__nav ul { display: flex; flex-wrap: wrap; gap: 0 1.65rem; }
+  .page-recruit #js-footer#js-footer .l-footer__nav li:nth-child(5) { margin-top: 0 !important; }
+  .page-recruit #js-footer#js-footer .l-footer__nav a { font-size: max(1.6rem, 12px); }
+  .page-recruit #js-footer#js-footer .l-footer__cta { grid-row: 1; grid-column: 3; margin: 1.612rem 0 0 !important; }
+  .page-recruit #js-footer#js-footer .l-footer__cta .c-btn { width: 27.6rem; height: 7rem; padding: 0 0 .21rem !important; border-color: #fff; font-size: max(2rem, 14px); }
+}

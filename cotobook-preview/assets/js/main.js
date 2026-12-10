@@ -628,6 +628,10 @@
     initCta();
     initLowerHero();
     initHeroSlides();
+    // オープニング演出のないページ（採用情報）は、読み込み後にFVを開始
+    if ($('#js-hero[data-noopening]').length) {
+      setTimeout(function () { $('#js-hero').addClass('is-start'); $(document).trigger('hero:start'); }, 250);
+    }
     initCardsBar();
     initAccordion();
     initCutout();

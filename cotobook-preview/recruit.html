@@ -50,120 +50,101 @@
 <a class="c-side-cta" id="js-side-cta" href="contact.html">ご相談<span class="c-side-cta__dot">・</span>お問い合わせ</a>
 <a class="c-sp-cta" id="js-sp-cta" href="contact.html">ご相談・お問い合わせ<svg viewBox="0 0 16 8" aria-hidden="true"><path d="M0 4h15M11 .5 15 4l-4 3.5" fill="none" stroke="currentColor"/></svg></a>
 
-<main>
-  <section class="p-lhero p-lhero--gray" id="js-lhero">
-    <div class="p-lhero__body">
-      <p class="p-lhero__label js-hero-in">RECRUIT</p>
-      <h1 class="p-lhero__catch"><span class="c-line"><span><img class="c-svgtxt" src="assets/img/txt/catch-recruit-01.svg" alt="教育の現場で培った経験を、" width="774" height="66"></span></span><span class="c-line"><span><img class="c-svgtxt" src="assets/img/txt/catch-recruit-02.svg" alt="人と組織の未来に活かす。" width="702" height="66"></span></span></h1>
-      <div class="p-lhero__lead js-hero-in"><p>大学、専門学校、学習塾、教育関連企業。</p><p>そこで働いてきた経験は、誰かの次の一歩を支える力になります。</p><p>コトブックで、教育業界と人をつなぐ仕事を始めませんか。</p></div>
+<main class="p-recpage">
+  <section class="p-hero p-hero--rec" id="js-hero" data-noopening>
+    <!-- 背景写真：トップページのFVと同じ（4枚 / 6秒ごとにフェード） -->
+    <div class="p-hero__slides" id="js-hero-slides">
+        <div class="p-hero__slide is-active"><img src="assets/img/fv01.jpg" alt="" style="object-position:50% 100%" fetchpriority="high" width="2400" height="1600"></div>
+        <div class="p-hero__slide"><img src="assets/img/fv02.jpg" alt="" style="object-position:50% 40%" loading="lazy" width="2400" height="1600"></div>
+        <div class="p-hero__slide"><img src="assets/img/fv03.jpg" alt="" style="object-position:55% 40%" loading="lazy" width="2400" height="1600"></div>
+        <div class="p-hero__slide"><img src="assets/img/fv05.jpg" alt="" style="object-position:60% 35%" loading="lazy" width="2400" height="1600"></div>
+    </div>
+    <div class="p-hero__body p-rhero">
+      <h1 class="p-rhero__catch js-hero-in"><img class="c-svgtxt" src="assets/img/txt/catch-recruit-fv-01.svg" alt="教育の現場で培った経験を、" width="823" height="66"><br><img class="c-svgtxt" src="assets/img/txt/catch-recruit-fv-02.svg" alt="人と組織の未来に活かす。" width="752" height="66"></h1>
+      <p class="p-rhero__lead js-hero-in">大学、専門学校、学習塾、教育関連企業。<br>そこで働いてきた経験は、誰かの次の一歩を支える力になります。<br>コトブックで、教育業界と人をつなぐ仕事を始めませんか。</p>
     </div>
   </section>
 
-  <section class="p-rintro">
-    <div class="p-rintro__inner l-container">
-      <div class="p-rintro__body">
-        <h2 class="p-rintro__catch scrollin scrollin--line"><span class="c-line"><span><img class="c-svgtxt" src="assets/img/txt/catch-recruit-intro-01.svg" alt="教育を、" width="204" height="66"></span></span><span class="c-line"><span><img class="c-svgtxt" src="assets/img/txt/catch-recruit-intro-02.svg" alt="人材の側から変えていく。" width="664" height="66"></span></span></h2>
-        <div class="p-rintro__text scrollin">
-          <p>教育の現場を知っているからこそ、わかる仕事の魅力がある。</p>
-          <p>経験してきたからこそ、気づける悩みや可能性がある。</p>
-          <p>コトブックは、教育業界に特化した人材・組織支援を行う会社です。</p>
-          <p>求職者のキャリアに向き合い、教育機関や企業の採用を支援することで、</p>
-          <p>教育に関わる人と組織の、新たな可能性を広げています。</p>
-          <p class="is-gap">あなたが培ってきた経験や知識を、</p>
-          <p>これからの教育を担う人たちのために活かしてください。</p>
-        </div>
+  <section class="p-rec-intro">
+    <div class="p-rec-intro__body">
+      <h2 class="p-rec-intro__catch scrollin"><img class="c-svgtxt" src="assets/img/txt/catch-recruit-intro-n01.svg" alt="教育を、" width="229" height="60"><br><img class="c-svgtxt" src="assets/img/txt/catch-recruit-intro-n02.svg" alt="人材の側から変えていく。" width="646" height="60"></h2>
+      <div class="p-rec-intro__text scrollin">
+        <p class="p-rec-intro__p u-jl-sp">教育の現場を知っているからこそ、わかる仕事の魅力が<br class="u-spl">ある。<br class="u-pc">経験してきたからこそ、気づける悩みや可能性があ<br class="u-spl"><span class="u-spfin">る。</span></p>
+        <p class="p-rec-intro__p u-jl-sp">コトブックは、教育業界に特化した人材・組織支援を行う<br class="u-spl">会社です。<br class="u-pc">求職者のキャリアに向き合い、教育機関や企<br class="u-spl">業の採用を支援することで、<br class="u-pc">教育に関わる人と組織の、<br class="u-spl"><span class="u-spfin">新たな可能性を広げています。</span></p>
+        <p class="p-rec-intro__p u-jl-sp">あなたが培ってきた経験や知識を、<br class="u-pc">これからの教育を担<br class="u-spl"><span class="u-spfin">う人たちのために活かしてください。</span></p>
       </div>
-      <figure class="p-rintro__photo c-reveal scrollin"><img src="assets/img/recruit-intro.jpg" alt="面談するスタッフ" loading="lazy" width="1400" height="933" style="object-position:62% 50%"></figure>
+    </div>
+    <figure class="p-rec-intro__photo c-reveal scrollin"><img src="assets/img/recruit-intro.jpg" alt="面談するスタッフ" loading="lazy" width="1280" height="1500"></figure>
+  </section>
+
+  <section class="p-rec-pvm">
+    <h2 class="p-rec-pvm__ttl scrollin">わたしたちが目指すもの</h2>
+    <dl class="p-rec-pvm__list js-stagger">
+      <div class="p-rec-pvm__item"><dt><span class="p-rec-pvm__en">Purpose</span><span class="p-rec-pvm__ja">存在理由</span></dt><dd class="p-rec-pvm__text">人と組織から、<br>日本の教育業界の変革を<br>支援する。</dd></div>
+      <div class="p-rec-pvm__item"><dt><span class="p-rec-pvm__en">Vision</span><span class="p-rec-pvm__ja">実現したい状態</span></dt><dd class="p-rec-pvm__text">情熱と創意を持つ人が、<br>教育業界のあらゆる場所で<br class="u-pc">力を発揮し、<br class="u-sp">新しい挑戦が<br class="u-pc">次々と生まれている。</dd></div>
+      <div class="p-rec-pvm__item"><dt><span class="p-rec-pvm__en">Mission</span><span class="p-rec-pvm__ja">繰り返し行うこと</span></dt><dd class="p-rec-pvm__text">日本の教育業界に、<br>自分の仕事に<br class="u-sp">誇りを持って<br class="u-pc">語れる人を増やす。</dd></div>
+    </dl>
+  </section>
+
+  <section class="p-rec-job">
+    <div class="p-rec-job__head scrollin">
+      <h2 class="p-rec-job__label">募集職種</h2>
+      <p class="p-rec-job__name">キャリアアドバイザー／<br>HRコンサルタント<small>（兼務）</small></p>
+      <p class="p-rec-job__btn"><a class="p-rec-btn p-rec-btn--black" href="#">応募する</a></p>
+    </div>
+    <figure class="p-rec-job__photo c-reveal scrollin"><img src="assets/img/recruit-job.jpg" alt="候補者と面談するキャリアアドバイザー" loading="lazy" width="960" height="640"></figure>
+    <div class="p-rec-job__body scrollin">
+      <h3 class="p-rec-job__ttl">求職者と企業、<br>その両方に向き合う仕事。</h3>
+      <p class="p-rec-job__text u-jl-sp u-jl-pc">求職者の転職・キャリア相談と、教育機関・企業の採<br class="u-pcl">用支<br class="u-spl">援。コトブックでは、一人の担当者が両方に関わ<br class="u-pcl">ります。<br class="u-spl">自身が経験してきた業界への理解を活かしな<br class="u-pcl">がら、求職<br class="u-spl"><span class="u-spfin">者の希望と、企業が目指す未来をつなぐ仕<br class="u-pcl"><span class="u-pcfin">事です。</span></span></p>
     </div>
   </section>
 
-  <section class="p-pvm">
-    <div class="l-container">
-      <h2 class="p-pvm__ttl scrollin">わたしたちが目指すもの</h2>
-      <dl class="p-pvm__list js-stagger">
-        <div><dt><span class="p-pvm__en" style="display:block">Purpose</span><span class="p-pvm__ja" style="display:block">存在理由</span></dt><dd class="p-pvm__text">人と組織から、<br class="u-pc">日本の教育業界の変革を<br class="u-pc">支援する。</dd></div>
-        <div><dt><span class="p-pvm__en" style="display:block">Vision</span><span class="p-pvm__ja" style="display:block">実現したい状態</span></dt><dd class="p-pvm__text">情熱と創意を持つ人が、<br class="u-pc">教育業界のあらゆる場所で<br class="u-pc">力を発揮し、新しい挑戦が<br class="u-pc">次々と生まれている。</dd></div>
-        <div><dt><span class="p-pvm__en" style="display:block">Mission</span><span class="p-pvm__ja" style="display:block">繰り返し行うこと</span></dt><dd class="p-pvm__text">日本の教育業界に、<br class="u-pc">自分の仕事に誇りを持って<br class="u-pc">語れる人を増やす。</dd></div>
-      </dl>
+  <section class="p-rec-points">
+    <h2 class="p-rec-points__ttl scrollin"><span class="p-rec-points__a">コトブックで働く、</span><span class="p-rec-points__three">3</span><em>つ</em>の魅力<span class="u-pc">。</span></h2>
+    <div class="p-rec-point p-rec-point--1">
+      <figure class="p-rec-point__photo c-reveal scrollin"><img src="assets/img/recruit-point01.jpg" alt="笑顔のスタッフ" loading="lazy" width="1200" height="800"></figure>
+      <div class="p-rec-point__body scrollin"><h3 class="p-rec-point__ttl">教育業界の経験が<br class="u-sp">誰かの力になる</h3><p class="p-rec-point__text u-jl-sp u-jl-pc">学校や塾での仕事内容、現場のやりがい、働く<br class="u-spl">うえでの難しさ。<br class="u-pcl">あなたが経験してきたことは、<br class="u-spl">求職者や企業への具体的な助<br class="u-pcl">言につながる<br class="u-spl">大切な財産です。キャリアを活かしながら、教<br class="u-spl"><span class="u-spfin">育<br class="u-pcl"><span class="u-pcfin">業界に新しい形で関われます。</span></span></p></div>
+    </div>
+    <div class="p-rec-point p-rec-point--2">
+      <figure class="p-rec-point__photo c-reveal scrollin"><img src="assets/img/recruit-point02.jpg" alt="窓辺で仕事をするスタッフ" loading="lazy" width="1200" height="800"></figure>
+      <div class="p-rec-point__body scrollin"><h3 class="p-rec-point__ttl">暮らしを大切にしながら<br>仕事に向き合える</h3><p class="p-rec-point__text u-jl-sp u-jl-pc">フルリモートを基本に、全国のメンバーが働い<br class="u-spl">ています。家庭<br class="u-pcl">や生活との両立を考えながら、<br class="u-spl">自分の役割に責任を持って取り<br class="u-pcl">組む。働く時間<br class="u-spl">の柔軟性を活かし、仕事にも本気で向き合え<br class="u-spl"><span class="u-spfin">る<br class="u-pcl"><span class="u-pcfin">環境を大切にしています。</span></span></p></div>
+    </div>
+    <div class="p-rec-point p-rec-point--3">
+      <figure class="p-rec-point__photo c-reveal scrollin"><img src="assets/img/recruit-point03.jpg" alt="面談の様子" loading="lazy" width="1200" height="800"></figure>
+      <div class="p-rec-point__body scrollin"><h3 class="p-rec-point__ttl">裁量を持ち経験と<br class="u-sp">工夫を活かせる</h3><p class="p-rec-point__text u-jl-sp u-jl-pc">一人ひとりが自分で考え、求職者や企業にとっ<br class="u-spl">て何が必要かを<br class="u-pcl">考えて動く。これまでの経験や<br class="u-spl">得意なことを活かし、支援の方<br class="u-pcl">法を工夫できる<br class="u-spl">仕事です。互いの専門性を活かしながら、チー<br class="u-spl"><br class="u-pcl"><span class="u-pcfin"><span class="u-spfin">ムでよりよい支援を目指します。</span></span></p></div>
     </div>
   </section>
 
-  <section class="p-job">
-    <div class="p-job__inner l-container">
-      <div class="p-job__head scrollin">
-        <h2 class="p-job__label">募集職種</h2>
-        <p class="p-job__name">キャリアアドバイザー／<br class="u-sp">HRコンサルタント<br>（兼務）</p>
-        <p class="p-job__btn"><a class="c-btn c-btn--black" href="#">応募する</a></p>
+  <section class="p-rec-flex">
+    <div class="p-rec-flex__body">
+      <h2 class="p-rec-flex__ttl scrollin"><span class="p-rec-flex__line">柔軟に働く。</span><br><span class="p-rec-flex__line">仕事には、本気で向き合う。</span></h2>
+      <div class="p-rec-flex__text scrollin">
+        <p class="p-rec-flex__p u-jl-sp">コトブックが大切にしているのは、<br class="u-pc">仕事と暮らしの両方<br class="u-spl"><span class="u-spfin">に、自分らしく向き合うこと。</span></p>
+        <p class="p-rec-flex__p u-jl-sp">家庭との時間を大切にしたい。<br class="u-pc">自分の経験を、誰かのた<br class="u-spl">めに役立てたい。<br class="u-pc">責任ある仕事に、意欲を持って取り組<br class="u-spl">みたい。<br class="u-pc">そんな思いを持つ人が、無理を重ねず、力を発<br class="u-spl">揮し続けられる。<br class="u-pc">一人ひとりが自立し、長く気持ちよく働<br class="u-spl"><span class="u-spfin">ける組織を目指しています。</span></p>
       </div>
-      <figure class="p-job__photo c-reveal scrollin"><img src="assets/img/recruit-job.jpg" alt="候補者と面談するキャリアアドバイザー" loading="lazy" width="1400" height="933"></figure>
-      <div class="p-job__body scrollin">
-        <h3 class="p-job__ttl">求職者と企業、<br>その両方に向き合う仕事。</h3>
-        <p class="p-job__text">求職者の転職・キャリア相談と、教育機関・企業の採用支援。コトブックでは、一人の担当者が両方に関わります。自身が経験してきた業界への理解を活かしながら、求職者の希望と、企業が目指す未来をつなぐ仕事です。</p>
-      </div>
+    </div>
+    <div class="p-rec-flex__photos">
+      <figure class="p-rec-flex__photo1 c-reveal scrollin"><img src="assets/img/recruit-flex01.jpg" alt="読書をするスタッフ" loading="lazy" width="1320" height="880"></figure>
+      <figure class="p-rec-flex__photo2 c-reveal scrollin" style="--i:2"><img src="assets/img/recruit-flex02.jpg" alt="ミーティングの様子" loading="lazy" width="1080" height="720"></figure>
     </div>
   </section>
 
-  <section class="p-points">
-    <div class="l-container">
-      <h2 class="p-points__ttl scrollin">コトブックで働く、<br class="u-sp">3つの魅力。</h2>
-    </div>
-    <div class="l-container">
-      <div class="p-point">
-        <figure class="p-point__photo c-reveal scrollin"><img src="assets/img/recruit-point01.jpg" alt="笑顔のスタッフ" loading="lazy" width="1400" height="933"></figure>
-        <div class="p-point__body scrollin"><p class="p-point__num">O1</p><h3 class="p-point__ttl">教育業界の経験が誰かの力になる</h3><p class="p-point__text">学校や塾での仕事内容、現場のやりがい、働くうえでの難しさ。あなたが経験してきたことは、求職者や企業への具体的な助言につながる大切な財産です。キャリアを活かしながら、教育業界に新しい形で関われます。</p></div>
-      </div>
-      <div class="p-point p-point--rev">
-        <figure class="p-point__photo c-reveal scrollin"><img src="assets/img/recruit-point02.jpg" alt="窓辺で仕事をするスタッフ" loading="lazy" width="1400" height="933" style="object-position:70% 50%"></figure>
-        <div class="p-point__body scrollin"><p class="p-point__num">O2</p><h3 class="p-point__ttl">暮らしを大切にしながら<br>仕事に向き合える</h3><p class="p-point__text">フルリモートを基本に、全国のメンバーが働いています。家庭や生活との両立を考えながら、自分の役割に責任を持って取り組む。働く時間の柔軟性を活かし、仕事にも本気で向き合える環境を大切にしています。</p></div>
-      </div>
-      <div class="p-point">
-        <figure class="p-point__photo c-reveal scrollin"><img src="assets/img/recruit-point03.jpg" alt="面談の様子" loading="lazy" width="1400" height="933"></figure>
-        <div class="p-point__body scrollin"><p class="p-point__num">O3</p><h3 class="p-point__ttl">裁量を持ち経験と工夫を活かせる</h3><p class="p-point__text">一人ひとりが自分で考え、求職者や企業にとって何が必要かを考えて動く。これまでの経験や得意なことを活かし、支援の方法を工夫できる仕事です。互いの専門性を活かしながら、チームでよりよい支援を目指します。</p></div>
-      </div>
-    </div>
+  <section class="p-rec-wanted">
+    <h2 class="p-rec-wanted__ttl scrollin">こんな方と、一緒に働きたい。</h2>
+    <ul class="p-rec-wanted__grid js-stagger">
+      <li>大学・専門学校・学習塾・<br>教育関連企業などでの<br>経験を活かしたい方</li>
+      <li>相手の話を聞き、<br>その人や組織のために<br>考えられる方</li>
+      <li>自分で考え、<br>責任を持って<br>仕事を進められる方</li>
+      <li>周囲と協力しながら、<br>仕事と暮らしの両方を<br>大切にしたい方</li>
+    </ul>
   </section>
 
-  <section class="p-flex">
-    <div class="p-flex__inner l-container">
-      <div class="p-flex__body">
-        <h2 class="p-flex__ttl scrollin scrollin--line"><span class="c-line"><span>柔軟に働く。</span></span><span class="c-line"><span>仕事には、本気で向き合う。</span></span></h2>
-        <div class="p-flex__text scrollin">
-          <p>コトブックが大切にしているのは、</p>
-          <p>仕事と暮らしの両方に、自分らしく向き合うこと。</p>
-          <p class="is-gap">家庭との時間を大切にしたい。</p>
-          <p>自分の経験を、誰かのために役立てたい。</p>
-          <p>責任ある仕事に、意欲を持って取り組みたい。</p>
-          <p class="is-gap">そんな思いを持つ人が、無理を重ねず、力を発揮し続けられる。</p>
-          <p>一人ひとりが自立し、長く気持ちよく働ける組織を目指しています。</p>
-        </div>
-      </div>
-      <div class="p-flex__photos">
-        <figure class="p-flex__photo1 c-reveal scrollin"><img src="assets/img/recruit-flex01.jpg" alt="読書をするスタッフ" loading="lazy" width="1400" height="933"></figure>
-        <figure class="p-flex__photo2 c-reveal scrollin" style="--i:2"><img src="assets/img/recruit-flex02.jpg" alt="ミーティングの様子" loading="lazy" width="1400" height="933"></figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="p-wanted">
-    <div class="l-container">
-      <h2 class="p-wanted__ttl scrollin">こんな方と、一緒に働きたい。</h2>
-      <ul class="p-wanted__grid c-goldgrid c-goldgrid--tall js-stagger">
-        <li class="c-goldgrid__item">大学・専門学校・学習塾・<br>教育関連企業などでの<br>経験を活かしたい方</li>
-        <li class="c-goldgrid__item">相手の話を聞き、<br>その人や組織のために<br>考えられる方</li>
-        <li class="c-goldgrid__item">自分で考え、<br>責任を持って<br>仕事を進められる方</li>
-        <li class="c-goldgrid__item">周囲と協力しながら、<br>仕事と暮らしの両方を<br>大切にしたい方</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="p-rcta">
-    <div class="p-rcta__inner l-container">
-      <figure class="p-rcta__photo c-reveal scrollin"><img src="assets/img/recruit-cta.jpg" alt="コトブックのメンバー" loading="lazy" width="1600" height="1067" style="object-position:50% 45%"></figure>
-      <div class="p-rcta__body scrollin">
-        <h2 class="p-rcta__ttl">あなたの経験を、<br>教育の次の可能性へ。</h2>
-        <p class="p-rcta__text">これまでの経験を活かして、これからの働き方を考えてみませんか。<br class="u-pc">募集内容や応募条件は、現在公開している求人情報をご確認ください。</p>
-        <p class="p-rcta__btn"><a class="c-btn c-btn--gray" href="#">募集中の求人を見る</a></p>
-      </div>
+  <section class="p-rec-cta">
+    <figure class="p-rec-cta__photo c-reveal scrollin"><picture><source media="(max-width: 1023px)" srcset="assets/img/recruit-cta-sp.jpg" width="1005" height="670"><img src="assets/img/recruit-cta.jpg" alt="コトブックのメンバー" loading="lazy" width="1320" height="880"></picture></figure>
+    <div class="p-rec-cta__body scrollin">
+      <h2 class="p-rec-cta__ttl">あなたの経験を、<br>教育の次の可能性へ。</h2>
+      <p class="p-rec-cta__text u-jl-sp">これまでの経験を活かして、これからの働き方を考えて<br class="u-spl">みませんか。<br class="u-pc">募集内容や応募条件は、現在公開している<br class="u-spl"><span class="u-spfin">求人情報をご確認ください。</span></p>
+      <p class="p-rec-cta__btn"><a class="p-rec-btn p-rec-btn--line" href="#">募集中の求人を見る</a></p>
     </div>
   </section>
 </main>

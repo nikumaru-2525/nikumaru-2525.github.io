@@ -327,8 +327,8 @@ a { color: inherit; }
   color: #fff;
   transition: transform .12s var(--ease-out), background-color .12s;
 }
-.c-rec__mic { position: absolute; left: 2.84rem; top: 1.74rem; width: 1.072rem; height: 1.88rem; fill: currentColor; transition: all .2s var(--ease-out); }
-.c-rec__text { left: 4.7rem; top: 1.896rem; font-size: 2.3rem; font-family: "fot-tsukuardgothic-std", sans-serif; transition: all .2s var(--ease-out); }
+.c-rec__mic { position: absolute; left: 8.1rem; top: 1.26rem; width: 2.01rem; height: 3.52rem; fill: currentColor; transition: all .2s var(--ease-out); }
+.c-rec__text { left: 2.19rem; top: 1.792rem; font-size: 2.4rem; font-family: "fot-tsukuardgothic-std", sans-serif; transition: all .2s var(--ease-out); }
 /* 押している間（録音中） */
 .c-rec.is-holding .c-rec__body {
   transform: translate(.08rem, .2rem);

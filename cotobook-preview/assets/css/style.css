@@ -3020,3 +3020,35 @@ br.u-spl, br.u-pcl { display: none; }
 
 /* オープニングは1回だけ（2回目以降は読み込み時点で隠す） */
 .is-op-seen .p-opening { display: none !important; }
+/* ==========================================================================
+   採用ページ：画面センター合わせ・処理の修正（12/10）
+   ========================================================================== */
+/* 1728pxより広い画面では文字の拡大をゆるやかにしているため、各ブロックを1728px相当の枠に収めて左右中央に置く
+   （これまでは左の余白だけが固定で、右側が空いて左寄りに見えていた。募集職種の本文が横に間延びする原因もこれ） */
+@media (min-width: 1729px) {
+  .page-recruit .p-rec-intro, .page-recruit .p-rec-points, .page-recruit .p-rec-flex, .page-recruit .p-rec-cta { max-width: 172.8rem; margin-left: auto; margin-right: auto; }
+  .page-recruit .p-rec-job { padding-left: calc((100% - 172.8rem) / 2 + 10rem); padding-right: calc((100% - 172.8rem) / 2 + 10.2rem); }
+}
+/* 最後のCTA：写真＋文章のまとまりを画面中央に */
+@media (min-width: 1024px) {
+  .page-recruit .p-rec-cta { justify-content: center; padding-left: 0; padding-right: 0; }
+}
+/* 「柔軟に働く。〜」見出しの黒ベタ：他と同じく #333 の乗算で写真に重ねる（文字は白のまま） */
+@media (min-width: 1024px) {
+  .page-recruit .p-rec-flex__body { z-index: auto; }
+  .page-recruit .p-rec-flex__photos { z-index: -1; }
+  .page-recruit .p-rec-flex__line { position: relative; background: none; }
+  .page-recruit .p-rec-flex__line::before { content: ""; position: absolute; inset: 0; background: #333; mix-blend-mode: multiply; }
+  .page-recruit .p-rec-flex__line > span { position: relative; }
+}
+/* 「柔軟に働く。」ブロック：黒ベタの左端と右の写真の右端が左右対称になるよう 10px 右へ */
+@media (min-width: 1024px) {
+  .page-recruit .p-rec-flex { padding-left: 14rem; }
+  .page-recruit .p-rec-flex__photo1 { left: 69.1rem; }
+  .page-recruit .p-rec-flex__photo2 { left: 104.8rem; }
+}
+/* お問い合わせ：個人情報の取り扱い（第三者への開示の条件リスト） */
+.p-privacy__list { margin-top: .4rem; font-size: 1.3rem; line-height: 2; text-box: normal; text-box-trim: none; }
+.p-privacy__list li { position: relative; padding-left: 1em; text-box: normal; text-box-trim: none; }
+.p-privacy__list li::before { content: "・"; position: absolute; left: 0; }
+@media (min-width: 1024px) { .p-privacy__list { font-size: max(1.6rem, 12px); } }

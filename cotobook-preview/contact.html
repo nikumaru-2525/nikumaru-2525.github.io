@@ -66,7 +66,7 @@
           <div class="p-form__row"><label class="p-form__label" for="f-kana">ふりがな<span class="p-form__req">必須</span></label><input class="p-form__input" id="f-kana" name="kana" type="text" required data-kana><p class="p-form__error">ふりがなをひらがなで入力してください。</p></div>
           <div class="p-form__row"><label class="p-form__label" for="f-mail">メールアドレス<span class="p-form__req">必須</span></label><input class="p-form__input" id="f-mail" name="email" type="email" autocomplete="email" required><p class="p-form__error">正しいメールアドレスを入力してください。</p></div>
           <div class="p-form__row"><label class="p-form__label" for="f-tel">電話番号<span class="p-form__req">必須</span></label><input class="p-form__input" id="f-tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" required data-tel><p class="p-form__error">正しい電話番号を入力してください。</p></div>
-          <div class="p-form__row"><label class="p-form__label" for="f-type">お問い合わせの種類<span class="p-form__req">必須</span></label><select class="p-form__select" id="f-type" name="type" required><option value="">選択してください</option><option>変革人材サーチについて</option><option>タレントリクルーティング（人材紹介）について</option><option>プロシェアリングについて</option><option>コンサルティングについて</option><option>その他</option></select><p class="p-form__error">お問い合わせの種類を選択してください。</p></div>
+          <div class="p-form__row"><label class="p-form__label" for="f-type">お問い合わせの種類<span class="p-form__req">必須</span></label><select class="p-form__select" id="f-type" name="type" required><option value="">選択してください</option><option>変革人材サーチについて</option><option>タレントリクルーティング（人材紹介）について</option><option>プロシェアリングについて</option><option>コンサルティングについて</option><option>採用について</option><option>その他</option></select><p class="p-form__error">お問い合わせの種類を選択してください。</p></div>
           <div class="p-form__row"><label class="p-form__label" for="f-body">お問い合わせ内容<span class="p-form__req">必須</span></label><textarea class="p-form__textarea" id="f-body" name="message" required></textarea><p class="p-form__error">お問い合わせ内容を入力してください。</p></div>
           <div class="p-privacy">
             <h2 class="p-privacy__ttl">【お問い合わせに関する個人情報の取り扱い】</h2>
@@ -77,8 +77,11 @@
               <h3 class="p-privacy__head">■個人情報の利用目的</h3>
               <p class="p-privacy__text">弊社では履歴書・職務経歴書などを含めてお名前、e-mailアドレス、電話番号等の個人を特定し得る個人情報をご登録いただく場合がございますが、これらの情報はご提供いただく際の目的以外では利用いたしません。</p>
               <h3 class="p-privacy__head">■個人情報の第三者への開示</h3>
-              <!-- 本文は仮。正式な文言に差し替えてください -->
-              <p class="p-privacy__text">法令に基づく場合を除き、ご本人の同意なく個人情報を第三者に開示・提供することはありません。</p>
+              <p class="p-privacy__text">弊社では、個人情報は適切に管理し、以下に該当する場合を除いて第三者に開示することはありません。</p>
+              <ul class="p-privacy__list">
+                <li>本人のご了解がある場合</li>
+                <li>法令に基づき、開示が必要となる場合</li>
+              </ul>
             </div>
           </div>
           <p class="p-form__agree"><label class="c-check"><input type="checkbox" id="f-agree" required><span class="c-check__box" aria-hidden="true"></span>同意する</label></p>

@@ -522,7 +522,10 @@
       var $el = $(this);
       if ($el.closest('.p-form__row').hasClass('is-error')) { check($el); }
     });
-    $form.on('change', '#f-agree', function () { $(this).closest('.p-form__agree').css('color', ''); });
+    var $alert = $('#js-form-alert');
+    function clearAlert() { if (!$form.find('.is-error').length && $('#f-agree').prop('checked')) { $alert.removeClass('is-show'); } }
+    $form.on('change', '#f-agree', function () { $(this).closest('.p-form__agree').css('color', ''); clearAlert(); });
+    $form.on('input change', '.p-form__input, .p-form__select, .p-form__textarea', clearAlert);
     $form.on('submit', function (e) {
       e.preventDefault();
       var ok = true;
@@ -530,6 +533,7 @@
       var $agree = $('#f-agree');
       if (!$agree.prop('checked')) { ok = false; $agree.closest('.p-form__agree').css('color', '#e58a7a'); }
       else { $agree.closest('.p-form__agree').css('color', ''); }
+      $alert.toggleClass('is-show', !ok);
       if (!ok) {
         var $first = $form.find('.is-error').first();
         if ($first.length) { $('html, body').animate({ scrollTop: $first.offset().top - 140 }, 600); $first.find('.c-select__btn, input, textarea').first().focus(); }

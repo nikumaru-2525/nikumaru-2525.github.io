@@ -672,7 +672,7 @@
 
   // ---------------- 開始 ----------------
   function boot() {
-    var d = params.get('demo');
+    var d = params.get('demo') || (location.hash.match(/^#demo-([a-z0-9]+)/) || [])[1];
     if (params.get('calibrate') === '1') { show('top'); calibrateMode(); return; }
     if (d && demo(d)) { return; }
     show('top');

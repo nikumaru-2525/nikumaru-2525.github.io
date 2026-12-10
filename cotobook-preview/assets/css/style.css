@@ -3017,3 +3017,6 @@ br.u-spl, br.u-pcl { display: none; }
   .page-recruit #js-footer#js-footer .l-footer__cta { grid-row: 1; grid-column: 3; margin: 1.612rem 0 0 !important; }
   .page-recruit #js-footer#js-footer .l-footer__cta .c-btn { width: 27.6rem; height: 7rem; padding: 0 0 .21rem !important; border-color: #fff; font-size: max(2rem, 14px); }
 }
+
+/* オープニングは1回だけ（2回目以降は読み込み時点で隠す） */
+.is-op-seen .p-opening { display: none !important; }

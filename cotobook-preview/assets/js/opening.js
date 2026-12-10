@@ -28,6 +28,15 @@
     return;
   }
 
+  // オープニングはサイトを訪れたとき（ブラウザのタブを開いている間）1回だけ。2回目以降はFVから始める
+  var seen = false;
+  try { seen = !!window.sessionStorage.getItem('cotobook-op'); window.sessionStorage.setItem('cotobook-op', '1'); } catch (e) {}
+  if (seen) {
+    $op.remove();
+    $(function () { setTimeout(startHero, 150); });
+    return;
+  }
+
   var op = $op[0];
   var pin = document.getElementById('js-op-pin');
   var space = document.getElementById('js-op-space');

@@ -466,7 +466,7 @@ html.is-scroll .p-result.is-active { position: relative; }
 .p-result__ng::before { left: .2rem; right: -.2rem; top: .2rem; }
 
 .p-result__cry { position: absolute; left: 27.85rem; top: 13.6rem; width: 12.35rem; height: 10.4rem; z-index: 2; transform-origin: 60% 90%; }
-.p-result__sit { position: absolute; left: -.9rem; top: 51.3rem; width: 8.25rem; height: 7.75rem; z-index: 2; transform-origin: 50% 100%; }
+.p-result__sit { position: absolute; left: -.9rem; top: 50.5rem; width: 8.25rem; height: 7.75rem; z-index: 2; transform-origin: 50% 100%; }
 .p-result__cry img, .p-result__sit img { width: 100%; height: 100%; }
 .p-result.is-ng .p-result__cry, .p-result.is-ng .p-result__sit { display: none; }
 

@@ -3057,3 +3057,30 @@ br.u-spl, br.u-pcl { display: none; }
   .page-recruit .p-rec-flex__line::before { content: none; }
   .page-recruit .p-rec-flex__photo1 { clip-path: polygon(15.4% 0, 100% 0, 100% 100%, 0 100%, 0 67.3%, 15.4% 67.3%); }
 }
+/* 白枠のボタンの線は、すべて「Google Mapで開く」と同じ #666・1px にそろえる（ホバー時の色は従来どおり） */
+.c-btn:not(.c-btn--black):not([type="submit"]) { border-color: #666; }
+.p-rec-btn--line { border-color: #666; }
+@media (min-width: 1024px) {
+  .p-rec-btn--line { border-color: #666; }
+  .page-recruit #js-footer#js-footer .l-footer__cta .c-btn { border-color: #666; }
+}
+@media (hover: hover) {
+  .c-btn:not(.c-btn--black):not([type="submit"]):hover { border-color: var(--c-gold); }
+  .p-rec-btn--line:hover { border-color: #fff; }
+}
+/* お問い合わせ（SP）：PCと同じく各項目の上に罫線（#333・1px）を入れる */
+@media (max-width: 1023px) {
+  .p-form__row { border-top: 1px solid #333; padding: 2rem 0; }
+}
+/* 会社概要（PC）：SPと同じデザイン（白い箱をやめ、黒地に細い罫線の2列・項目は金） */
+@media (min-width: 1024px) {
+  #company#company .p-company__table { background: none; color: #fff; border-top: 1px solid var(--c-gold); border-bottom: 1px solid rgba(255, 255, 255, .18); }
+  #company#company .p-company__table tr { display: grid; grid-template-columns: 22rem 1fr; gap: 3rem; margin: 0 !important; padding: 3rem 0 !important; border-top: 0; }
+  #company#company .p-company__table tr + tr { border-top: 1px solid rgba(255, 255, 255, .18); }
+  #company#company .p-company__table th, #company#company .p-company__table td { display: block; width: auto; margin: 0 !important; padding: 0 !important; background: none; border: 0 !important; }
+  #company#company .p-company__table th { color: var(--c-gold); font-size: max(1.6rem, 12px); font-weight: 600; line-height: 1.9; letter-spacing: .04em; }
+  #company#company .p-company__table td { color: #fff; font-size: max(1.8rem, 13px); font-weight: 500; line-height: 1.9; }
+  #company#company .p-company__table td p { margin: 0 !important; }
+  #company#company .p-company__table td p + p { margin-top: 3.5rem !important; }
+  #company#company .p-company__table .c-dot { font-size: .7em; vertical-align: .15em; margin-right: .4em; }
+}

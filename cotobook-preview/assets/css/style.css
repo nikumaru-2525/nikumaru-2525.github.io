@@ -3135,3 +3135,21 @@ html body .p-hero__slide img { object-position: 50% 50% !important; transform: s
 /* Message：見出しと本文は、写真が画面に固定されてから現れる（固定前は本文の薄い文字も出さない） */
 .p-message.is-ready .p-message__text { opacity: 0; transition: opacity .8s var(--ease); }
 .p-message.is-ready.is-pinned .p-message__text { opacity: 1; }
+/* Message写真（12/10差し替え）：人物が中央の写真なので、SPは横位置を中央に */
+@media (max-width: 1023px) {
+  .p-message__photo img { object-position: 50% 30%; }
+}
+/* SPのMessage写真は人物を中心に左右対称で切り出した画像（message-sp.jpg）なので、横位置は常に中央 */
+.p-message__photo picture { display: block; width: 100%; height: 100%; }
+@media (max-width: 1023px) {
+  .p-message__photo img { object-position: 50% 30%; }
+}
+/* 募集職種：右のテキストボックス（見出し＋本文）を右側から50px（1728px基準）縮める。本文はPCでは自然な折り返し＋両端揃え */
+@media (min-width: 1024px) {
+  .page-recruit .p-rec-job__body { padding-right: 5rem; }
+  .page-recruit .p-rec-job__text { text-align: justify; text-align-last: left; }
+}
+/* 募集職種：左のブロック（募集職種・職種名・応募するボタン）を右へ50px（1728px基準） */
+@media (min-width: 1024px) {
+  .page-recruit .p-rec-job__head { padding-left: 5rem; }
+}

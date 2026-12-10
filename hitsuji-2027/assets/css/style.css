@@ -69,7 +69,10 @@ a { color: inherit; }
   background-color: var(--yellow);
   background-image: url(../img/dots.svg);
   background-size: .72rem .72rem;
+  animation: dotsFlow 1.6s linear infinite;
 }
+/* ドットを右から左へゆっくり流す（1マス分動かしてループ） */
+@keyframes dotsFlow { from { background-position: 0 0; } to { background-position: -.72rem 0; } }
 
 /* 粒状のかかった青空（グラデーション） */
 .c-sky {

@@ -477,13 +477,12 @@ html.is-scroll .p-result.is-active { position: relative; }
   width: 32rem;
   margin: 0 auto;
   margin-left: 2.8rem;
-  padding: 1.475rem 0 4.25rem;
+  padding: 4rem 0;
   border-radius: 1rem;
   background: var(--cream);
   color: var(--dark);
   box-shadow: .2rem -.2rem 0 rgba(255, 0, 255, .7), -.3rem .3rem 0 rgba(255, 241, 0, .75);
 }
-.p-result.is-ng .p-result__card { padding-bottom: 1.99rem; }
 
 .p-result__headline { text-align: center; color: var(--red); font-size: 2.29rem; line-height: 1; white-space: nowrap; }
 .p-result__sub { margin-top: .617rem; text-align: center; color: var(--red); font-size: 1.1rem; line-height: 1; white-space: nowrap; }

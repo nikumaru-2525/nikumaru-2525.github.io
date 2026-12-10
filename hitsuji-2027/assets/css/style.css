@@ -502,7 +502,7 @@ html.is-scroll .p-result.is-active { position: relative; }
 .p-result__q img { width: 100%; height: 100%; }
 .p-result.is-ng .p-result__q { display: block; }
 
-.p-result__bars { margin-top: 3.494rem; }
+.p-result__bars { margin-top: 4.494rem; }
 .p-result.is-ng .p-result__bars { display: none; }
 .p-result__bar { position: relative; height: 1.2rem; display: flex; align-items: center; }
 .p-result__bar + .p-result__bar { margin-top: 1.4rem; }

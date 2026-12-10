@@ -539,7 +539,7 @@ html.is-scroll .p-result.is-active { position: relative; }
 .c-pill--white { background: #fff; }
 .c-pill--orange { background: url(../img/grain.png) 0 0 / 12.8rem 12.8rem, var(--orange); color: #fff; }
 .c-pill__icon { position: absolute; top: 50%; fill: currentColor; }
-.c-pill--white .c-pill__icon { left: 7.12rem; width: 1.85rem; height: 1.98rem; margin-top: -.99rem; }
+.c-pill--white .c-pill__icon { left: 7.305rem; width: 1.665rem; height: 1.782rem; margin-top: -.891rem; }
 .c-pill--orange .c-pill__icon { left: 8.56rem; width: 1.18rem; height: 2.07rem; margin-top: -1.03rem; }
 .c-pill__text { position: absolute; top: 50%; margin-top: -.75rem; font-size: 1.5rem; line-height: 1; white-space: nowrap; }
 .c-pill--white .c-pill__text { left: 10.35rem; }

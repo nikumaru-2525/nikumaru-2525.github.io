@@ -263,14 +263,48 @@
   }
 
   /* ------------------------------------------------------------------
+     FV キャッチの金の箱：写真と「差の絶対値」（mix-blend-mode: difference）で重ねる
+     箱は文字ブロック（重なり順が写真と別）の外に置かないと写真と合成されないため、
+     .p-hero 直下に箱を作り、キャッチの各行の位置・大きさに合わせて配置する（全ブラウザ共通）
+     ------------------------------------------------------------------ */
+  function initHeroDiff() {
+    var hero = document.getElementById('js-hero');
+    if (!hero) { return; }
+    var body = hero.querySelector('.p-hero__body');
+    var marks = hero.querySelectorAll('.p-hero__catch .c-mark');
+    if (!body || !marks.length) { return; }
+    var boxes = [];
+    for (var i = 0; i < marks.length; i++) {
+      var d = document.createElement('div');
+      d.className = 'p-hero__diff p-hero__diff--' + (i + 1);
+      d.setAttribute('aria-hidden', 'true');
+      hero.insertBefore(d, body);
+      boxes.push(d);
+    }
+    function place() {
+      var hr = hero.getBoundingClientRect();
+      for (var j = 0; j < marks.length; j++) {
+        var r = marks[j].getBoundingClientRect();
+        var st = boxes[j].style;
+        st.left = (r.left - hr.left) + 'px';
+        st.top = (r.top - hr.top) + 'px';
+        st.width = r.width + 'px';
+        st.height = r.height + 'px';
+      }
+    }
+    hero.classList.add('has-diffbox');
+    place();
+    $win.on('resize load', place);
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(place); }
+    if (window.ResizeObserver) { new ResizeObserver(place).observe(body); }
+    $(hero).find('img').on('load', place);
+  }
+
+  /* ------------------------------------------------------------------
      FV スライド（6枚想定）
      ------------------------------------------------------------------ */
   function initHeroSlides() {
-    // キャッチの金の箱を写真と「差の絶対値」で重ねる（SVGフィルターを背景に使えるChromium系のみ。他は単色の金）
-    var ua = navigator.userAgent;
-    if (/(Chrome|Chromium)\/\d+/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua) && window.CSS && CSS.supports && CSS.supports('backdrop-filter', 'url(#fv-diff)')) {
-      $('#js-hero').addClass('has-fvdiff');
-    }
+    initHeroDiff();
     var $slides = $('#js-hero-slides .p-hero__slide');
     var $dots = $('#js-hero-dots span');
     if ($slides.length < 2) { return; }
@@ -369,12 +403,10 @@
     $('.js-acc').each(function () {
       var $acc = $(this);
       var $btn = $acc.find('.c-case__head, .c-q__head');
-      // スマホは閉じた状態から始める（開閉の動きは出さない）
-      if (window.innerWidth < BP) {
-        $acc.addClass('is-closed is-init');
-        $btn.attr('aria-expanded', 'false');
-        setTimeout(function () { $acc.removeClass('is-init'); }, 50);
-      }
+      // PC・スマホとも閉じた状態から始める（初期表示では開閉の動きは出さない）
+      $acc.addClass('is-closed is-init');
+      $btn.attr('aria-expanded', 'false');
+      setTimeout(function () { $acc.removeClass('is-init'); }, 50);
       $btn.on('click', function () {
         var closed = $acc.toggleClass('is-closed').hasClass('is-closed');
         $btn.attr('aria-expanded', closed ? 'false' : 'true');

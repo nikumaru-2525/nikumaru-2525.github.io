@@ -463,7 +463,9 @@ html.is-scroll .p-result.is-active { position: relative; }
   opacity: .7;
   z-index: -1;
 }
-.p-result__ng { position: absolute; left: 2.15rem; top: .6rem; width: 100%; text-align: center; font-size: 5rem; display: none; }
+.p-result__ng { position: absolute; left: 3.05rem; top: .6rem; text-align: left; font-size: 5rem; display: none; }
+/* 測定不能：吹き出しを左へ寄せ、文字は吹き出しの先端から10px空けて左揃え（デザイン05-2準拠） */
+.p-result.is-ng .p-result__badge { left: 4rem; }
 .p-result.is-ng .p-result__num { display: none; }
 .p-result.is-ng .p-result__ng { display: block; }
 .p-result__ng::before { left: .2rem; right: -.2rem; top: .2rem; }

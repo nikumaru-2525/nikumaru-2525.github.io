@@ -2660,3 +2660,9 @@ br.u-spl, br.u-pcl { display: none; }
 }
 @media (max-width: 507px) { .p-svcpage .u-jl-sp .u-tt-sp { letter-spacing: -.01em; } }
 @media (min-width: 1024px) { .p-svcpage .u-jl-pc .u-tt-pc { letter-spacing: -.01em; } }
+/* トップ サービス詳細：左の番号の上端を、右の見出し1行目の上端にそろえる（PC） */
+@media (min-width: 1024px) {
+  .page-top #service01 div.p-detail__side { margin-top: 13.86rem !important; }
+  .page-top #service02 div.p-detail__side, .page-top #service03 div.p-detail__side { margin-top: 5.76rem; }
+  .page-top #service04 div.p-detail__side { margin-top: 5.66rem; }
+}

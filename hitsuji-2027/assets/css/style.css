@@ -200,15 +200,16 @@ a { color: inherit; }
 .p-rec__head {
   left: 0;
   width: 37.5rem;
-  top: 5.87rem;
+  top: 4.99rem;
   color: var(--blue);
-  font-size: 2.1rem;
-  line-height: 2.87rem;
+  font-size: 3rem;
+  line-height: 4.1rem;
   text-align: center;
-  text-shadow: .07rem .07rem 0 #ffbf1f;
+  text-shadow: .1rem .1rem 0 #ffbf1f;
   padding-left: .3rem;
 }
-.p-rec__tip { left: 0; width: 37.5rem; top: 12.83rem; height: 1.505rem; display: flex; align-items: center; justify-content: center; }
+.p-rec__head-sub { display: block; font-size: 2.1rem; line-height: 2.87rem; text-shadow: .07rem .07rem 0 #ffbf1f; }
+.p-rec__tip { left: 0; width: 37.5rem; top: 13.71rem; height: 1.505rem; display: flex; align-items: center; justify-content: center; }
 .p-rec__point {
   display: inline-flex;
   align-items: center;

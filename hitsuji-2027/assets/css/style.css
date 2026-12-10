@@ -533,7 +533,7 @@ html.is-scroll .p-result.is-active { position: relative; }
   height: 5rem;
   border-radius: 3rem;
   color: var(--orange);
-  box-shadow: 0 0 0 .05rem var(--dark), .29rem -.2rem 0 rgba(255, 0, 255, .7), -.31rem .3rem 0 rgba(255, 241, 0, .85);
+  box-shadow: 0 0 0 .1rem var(--dark), .29rem -.2rem 0 rgba(255, 0, 255, .7), -.31rem .3rem 0 rgba(255, 241, 0, .85);
   transition: transform .2s var(--ease-back), box-shadow .2s var(--ease-out);
 }
 .c-pill--white { background: #fff; }
@@ -545,7 +545,7 @@ html.is-scroll .p-result.is-active { position: relative; }
 .c-pill--white .c-pill__text { left: 10.35rem; }
 .c-pill--orange .c-pill__text { left: 11.44rem; }
 .c-pill.is-pressed, .c-start.is-pressed { transform: scale(.95); }
-.c-pill.is-pressed { box-shadow: 0 0 0 .05rem var(--dark), .1rem -.07rem 0 rgba(255, 0, 255, .7), -.1rem .1rem 0 rgba(255, 241, 0, .85); }
+.c-pill.is-pressed { box-shadow: 0 0 0 .1rem var(--dark), .1rem -.07rem 0 rgba(255, 0, 255, .7), -.1rem .1rem 0 rgba(255, 241, 0, .85); }
 
 /* ---------- モーダル ---------- */
 .c-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; }

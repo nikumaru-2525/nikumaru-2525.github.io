@@ -1,0 +1,299 @@
+/*!
+ * 羊度判定 2027 - 音声解析・採点・鳴き声判別
+ * 画面操作は main.js。ここは計算だけを行う（ブラウザとNodeの両方で動く）。
+ */
+(function (root) {
+  'use strict';
+
+  // =====================================================================
+  //  羊の参照プロファイル
+  //  ?calibrate=1 で本物の羊の録音から作った値に差し替えられる
+  // =====================================================================
+  var SHEEP_REF = {
+    duration: 0.9,   // 鳴き声の長さ（秒）
+    f0: 200,         // 声の高さ（基本周波数の中央値・Hz）
+    vibrato: 0.5,    // 音程のふるえ（細かい揺れの標準偏差・半音）
+    tremolo: 2.0,    // 音量のふるえ（細かい揺れの標準偏差・dB）
+    centroid: 1200,  // 音色の明るさ（スペクトル重心・Hz）
+    voiced: 0.9,     // 伸び（鳴いている間、声が途切れずに出ている割合）
+    slope: -1.5      // 抑揚（後半30%と前半30%の音程差・半音。マイナス＝語尾が下がる）
+  };
+  var E_VOWEL_THRESHOLD = -4; // 「エ」の母音らしさのしきい値（dB）。音声認識が使えない時に使う
+  var FFT_N = 2048;
+  var FRAME_RATE = 60;
+
+  // ---------------- 基本関数 ----------------
+  function mean(a) { var s = 0, i; for (i = 0; i < a.length; i++) { s += a[i]; } return s / Math.max(a.length, 1); }
+  function median(a) {
+    var b = a.slice().sort(function (x, y) { return x - y; }), h = b.length >> 1;
+    if (!b.length) { return 0; }
+    return b.length % 2 ? b[h] : (b[h - 1] + b[h]) / 2;
+  }
+  function std(a) {
+    var m = mean(a), s = 0, i;
+    for (i = 0; i < a.length; i++) { s += (a[i] - m) * (a[i] - m); }
+    return Math.sqrt(s / Math.max(a.length, 1));
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function movingAvg(v, t, half) {
+    var out = [], i, j, s, c;
+    for (i = 0; i < v.length; i++) {
+      s = 0; c = 0;
+      for (j = 0; j < v.length; j++) { if (Math.abs(t[j] - t[i]) <= half) { s += v[j]; c++; } }
+      out.push(s / c);
+    }
+    return out;
+  }
+
+  // ---------------- FFT ----------------
+  function makeFFT(N) {
+    var bits = Math.log(N) / Math.LN2, rev = new Uint32Array(N), i, b, r, x;
+    for (i = 0; i < N; i++) { r = 0; x = i; for (b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; } rev[i] = r; }
+    var cs = new Float32Array(N / 2), sn = new Float32Array(N / 2), win = new Float32Array(N);
+    for (i = 0; i < N / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / N); sn[i] = Math.sin(2 * Math.PI * i / N); }
+    for (i = 0; i < N; i++) { win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1)); }
+    var re = new Float32Array(N), im = new Float32Array(N), pow = new Float32Array(N / 2);
+    return function (input) {
+      var size, half, step, j, k, a, bb, tr, ti;
+      for (i = 0; i < N; i++) { re[rev[i]] = input[i] * win[i]; im[rev[i]] = 0; }
+      for (size = 2; size <= N; size <<= 1) {
+        half = size >> 1; step = N / size;
+        for (i = 0; i < N; i += size) {
+          for (j = 0; j < half; j++) {
+            k = j * step; a = i + j; bb = a + half;
+            tr = re[bb] * cs[k] + im[bb] * sn[k]; ti = -re[bb] * sn[k] + im[bb] * cs[k];
+            re[bb] = re[a] - tr; im[bb] = im[a] - ti; re[a] += tr; im[a] += ti;
+          }
+        }
+      }
+      for (k = 0; k < N / 2; k++) { pow[k] = re[k] * re[k] + im[k] * im[k]; }
+      return pow;
+    };
+  }
+  var fft = makeFFT(FFT_N);
+
+  // 正規化自己相関によるピッチ検出（70〜1000Hz）
+  function detectPitch(buf, sr) {
+    var x = buf, rate = sr, n, i, m, y, minLag, maxLag, W, e0, r, lag, c, e1, bb, best, L, a, b, cc, d, shift;
+    if (sr > 32000) {
+      n = buf.length >> 1; x = new Float32Array(n);
+      for (i = 0; i < n; i++) { x[i] = (buf[2 * i] + buf[2 * i + 1]) * 0.5; }
+      rate = sr / 2;
+    }
+    n = x.length; m = 0;
+    for (i = 0; i < n; i++) { m += x[i]; }
+    m /= n;
+    y = new Float32Array(n);
+    for (i = 0; i < n; i++) { y[i] = x[i] - m; }
+    minLag = Math.max(2, Math.floor(rate / 1000)); maxLag = Math.min(Math.floor(rate / 70), (n >> 1) - 2);
+    W = n - maxLag - 1; e0 = 0;
+    for (i = 0; i < W; i++) { e0 += y[i] * y[i]; }
+    if (e0 <= 1e-10) { return { f0: 0, clarity: 0 }; }
+    r = new Float32Array(maxLag + 2);
+    for (lag = minLag; lag <= maxLag + 1; lag++) {
+      c = 0; e1 = 0;
+      for (i = 0; i < W; i++) { bb = y[i + lag]; c += y[i] * bb; e1 += bb * bb; }
+      r[lag] = c / Math.sqrt(e0 * e1 + 1e-12);
+    }
+    best = -1;
+    for (lag = minLag + 1; lag <= maxLag; lag++) { if (r[lag] > best) { best = r[lag]; } }
+    if (best < 0.5) { return { f0: 0, clarity: Math.max(best, 0) }; }
+    L = -1;
+    for (lag = minLag + 1; lag <= maxLag; lag++) {
+      if (r[lag] >= 0.9 * best && r[lag] >= r[lag - 1] && r[lag] >= r[lag + 1]) { L = lag; break; }
+    }
+    if (L < 0) { return { f0: 0, clarity: best }; }
+    a = r[L - 1]; b = r[L]; cc = r[L + 1]; d = a - 2 * b + cc;
+    shift = d !== 0 ? 0.5 * (a - cc) / d : 0;
+    return { f0: rate / (L + shift), clarity: b };
+  }
+
+  // 1フレーム（2048サンプル）の特徴
+  function analyzeFrame(buf, sr) {
+    var N = buf.length, s = 0, i, k, f, v;
+    for (i = 0; i < N; i++) { s += buf[i] * buf[i]; }
+    var rms = Math.sqrt(s / N);
+    var p = rms > 0.002 ? detectPitch(buf, sr) : { f0: 0, clarity: 0 };
+    var pow = fft(buf), binHz = sr / N;
+    var num = 0, den = 0, mid = 0, nMid = 0, hi = 0, nHi = 0;
+    for (k = 1; k < N / 2; k++) {
+      f = k * binHz; v = pow[k];
+      if (f >= 100 && f <= 8000) { num += f * v; den += v; }
+      if (f >= 650 && f < 1400) { mid += v; nMid++; } else if (f >= 1600 && f < 2800) { hi += v; nHi++; }
+    }
+    return { rms: rms, f0: p.f0, clarity: p.clarity, centroid: den > 0 ? num / den : 0, mid: mid / Math.max(nMid, 1), hi: hi / Math.max(nHi, 1) };
+  }
+
+  // 録音データ全体 → フレーム列（約60fps）
+  function analyzeChannel(ch, sr) {
+    var frames = [], hop = Math.round(sr / FRAME_RATE), s, fr;
+    for (s = 0; s + FFT_N <= ch.length; s += hop) {
+      fr = analyzeFrame(ch.subarray(s, s + FFT_N), sr);
+      fr.t = s / sr;
+      frames.push(fr);
+    }
+    return frames;
+  }
+
+  // フレーム列 → 特徴量
+  function extractFeatures(frames) {
+    var i, maxR = 0, thr, a = -1, b = -1, seg, duration, voiced, semisAll, med, keep, st, ts, sm, vib, db, dbs, trem, n3, slope, eIndex;
+    if (!frames.length) { return { status: 'silent', duration: 0 }; }
+    for (i = 0; i < frames.length; i++) { if (frames[i].rms > maxR) { maxR = frames[i].rms; } }
+    if (maxR < 0.006) { return { status: 'silent', duration: 0, peak: maxR }; }
+    thr = Math.max(0.004, maxR * 0.12);
+    for (i = 0; i < frames.length; i++) { if (frames[i].rms > thr) { if (a < 0) { a = i; } b = i; } }
+    seg = frames.slice(a, b + 1);
+    duration = seg[seg.length - 1].t - seg[0].t + 1 / FRAME_RATE;
+    voiced = seg.filter(function (f) { return f.f0 > 0 && f.clarity > 0.7 && f.rms > thr; });
+    if (voiced.length < 5) { return { status: 'unvoiced', duration: duration, peak: maxR }; }
+    semisAll = voiced.map(function (f) { return 12 * Math.log(f.f0 / 440) / Math.LN2; });
+    med = median(semisAll);
+    keep = voiced.filter(function (f, j) { return Math.abs(semisAll[j] - med) < 4; }); // オクターブ誤検出を除外
+    st = keep.map(function (f) { return 12 * Math.log(f.f0 / 440) / Math.LN2; });
+    ts = keep.map(function (f) { return f.t; });
+    sm = movingAvg(st, ts, 0.08);
+    vib = std(st.map(function (v, j) { return v - sm[j]; }));
+    db = keep.map(function (f) { return 20 * Math.log(f.rms + 1e-9) / Math.LN10; });
+    dbs = movingAvg(db, ts, 0.08);
+    trem = std(db.map(function (v, j) { return v - dbs[j]; }));
+    n3 = Math.max(1, Math.floor(st.length * 0.3));
+    slope = mean(st.slice(-n3)) - mean(st.slice(0, n3));
+    eIndex = mean(keep.map(function (f) { return 10 * Math.log((f.hi + 1e-14) / (f.mid + 1e-14)) / Math.LN10; }));
+    return {
+      status: 'ok', duration: duration, f0: 440 * Math.pow(2, median(st) / 12), vibrato: vib, tremolo: trem,
+      centroid: median(keep.map(function (f) { return f.centroid; })), voiced: keep.length / seg.length,
+      slope: slope, eIndex: eIndex, eLike: eIndex > E_VOWEL_THRESHOLD, peak: maxR
+    };
+  }
+
+  // =====================================================================
+  //  採点（超シビア）
+  //  ・各項目は「羊の値からのずれ」に対する釣鐘型の点数。許容幅を参考サイトの約半分に絞っている
+  //  ・総合点は加重「幾何」平均。1項目でも低いと全体が大きく下がる
+  //  ・100点は全項目97点以上、かつ総合99.5以上のときだけ
+  // =====================================================================
+  function gauss(d, s) { return 100 * Math.exp(-0.5 * (d / s) * (d / s)); }
+  function ratioScore(v, ref, sLow, sHigh) { var r = Math.log(Math.max(v, 1e-3) / ref); return gauss(r, r < 0 ? sLow : sHigh); }
+  function log2(v) { return Math.log(v) / Math.LN2; }
+
+  var AXES = [
+    { key: 'length', label: '長さ', w: 0.15, score: function (f) { return ratioScore(f.duration, SHEEP_REF.duration, 0.30, 0.38); } },
+    { key: 'pitch', label: '高さ', w: 0.15, score: function (f) { return gauss(12 * log2(f.f0 / SHEEP_REF.f0), 3.5); } },
+    { key: 'quaver', label: 'ふるえ', w: 0.25, score: function (f) { return 0.6 * ratioScore(f.vibrato, SHEEP_REF.vibrato, 0.42, 0.55) + 0.4 * ratioScore(f.tremolo, SHEEP_REF.tremolo, 0.42, 0.55); } },
+    { key: 'tone', label: '音色', w: 0.15, score: function (f) { return gauss(log2(f.centroid / SHEEP_REF.centroid), 0.45); } },
+    { key: 'sustain', label: '伸び', w: 0.15, score: function (f) { return f.voiced >= SHEEP_REF.voiced ? 100 : gauss(SHEEP_REF.voiced - f.voiced, 0.12); } },
+    { key: 'contour', label: '抑揚', w: 0.15, score: function (f) { return gauss(f.slope - SHEEP_REF.slope, 1.6); } }
+  ];
+
+  function scoreFeatures(f) {
+    var axes = [], logSum = 0, wSum = 0, i, s, total, minAxis = 100;
+    for (i = 0; i < AXES.length; i++) {
+      s = clamp(AXES[i].score(f), 0, 100);
+      axes.push({ key: AXES[i].key, label: AXES[i].label, s: Math.round(s), raw: s });
+      logSum += AXES[i].w * Math.log(Math.max(s, 0.5) / 100);
+      wSum += AXES[i].w;
+      if (s < minAxis) { minAxis = s; }
+    }
+    total = 100 * Math.exp(logSum / wSum);
+    total = Math.round(total);
+    if (total >= 100 && !(minAxis >= 97)) { total = 99; }
+    return { axes: axes, total: clamp(total, 0, 100) };
+  }
+
+  // 点数ごとのコメント
+  function comment(p) {
+    if (p >= 100) { return ['あなたが羊です！', 'もはや判定の必要がありませんでした。']; }
+    if (p >= 90) { return ['ほぼ羊です。', '群れに混ざっても、おそらく誰も気づきません。']; }
+    if (p >= 80) { return ['羊の才能があります。', '羊飼いが振り向くレベルです。']; }
+    if (p >= 70) { return ['羊の素質があります。', 'あと一声で、群れがざわつきます。']; }
+    if (p >= 60) { return ['羊寄りの人間です。', '遠目には羊に見える日が来るかもしれません。']; }
+    if (p >= 50) { return ['半分羊、半分人間。', '心は羊、体は人間のままのようです。']; }
+    if (p >= 40) { return ['羊に憧れる人間です。', '気持ちは伝わりました。声が追いついていません。']; }
+    if (p >= 30) { return ['まだ人間です。', 'もう少し羊になりきってみてください。']; }
+    if (p >= 20) { return ['しっかり人間です。', '羊はまだ遠いですが、声は素敵でした。']; }
+    if (p >= 10) { return ['羊度はほぼ検出されません。', 'それはそれで立派な人間です。']; }
+    return ['完全に人間です。', '来年も人間としてお会いしましょう。'];
+  }
+
+  // =====================================================================
+  //  鳴き声の判別（音声認識の結果の文字で判定）
+  // =====================================================================
+  function normText(s) {
+    s = String(s).toLowerCase().replace(/[ァ-ヶ]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+    s = s.replace(/[ぁぃぅぇぉ]/g, function (c) { return { 'ぁ': 'あ', 'ぃ': 'い', 'ぅ': 'う', 'ぇ': 'え', 'ぉ': 'お' }[c]; });
+    s = s.replace(/[\sー〜～~、。・!！?？,.「」『』…\-]/g, '');
+    return s.replace(/(.)\1+/g, '$1'); // 「めええ」→「めえ」
+  }
+  var SHEEP_RE = [/めえ/, /^(め|めい|目|芽|姪|べえ|me|meh|ba|bah|may|mei)+$/];
+  var ANIMALS = [
+    { name: '猫', re: [/にゃ|みゃあ|みゃお|meow|nya|猫|ねこ/, /^(みゃ|mew)+$/] },
+    { name: '犬', re: [/わん|ばう|woof|wof|bow|犬|いぬ/, /^(わう|wan)+$/] },
+    { name: '牛', re: [/^(も|もう|もお|mo|mu)+$/, /牛/] },
+    { name: '豚', re: [/ぶひ|ぶう|oink|豚|ぶた/, /^(ぶ|bu)+$/] },
+    { name: 'ニワトリ', re: [/こけこ|こけっこ|こっけ|鶏|にわとり|cockadoodle/] },
+    { name: 'カラス', re: [/^(か|かあ|かっ|ka|caw)+$/, /からす|烏/] },
+    { name: 'アヒル', re: [/があ|ぐわ|くわっ|quack|あひる/, /^(が|ぐわ)+$/] },
+    { name: '馬', re: [/ひ+い*ん$|ぶるる|馬|neigh/] },
+    { name: 'カエル', re: [/けろ|げろ|蛙|かえる/] },
+    { name: 'ネズミ', re: [/ちゅう|^ちゅ$|鼠|ねずみ|squeak/] },
+    { name: 'ライオン', re: [/がお|がう|らいおん|roar/] },
+    { name: 'ゾウ', re: [/ぱお/] },
+    { name: 'サル', re: [/^うっ?き|猿|さる/] },
+    { name: 'ゴリラ', re: [/うほ/] },
+    { name: 'ハト', re: [/ぽっぽ|くるっぽ|鳩|はと/] },
+    { name: 'ウグイス', re: [/ほけきょ|うぐいす/] },
+    { name: 'フクロウ', re: [/^(ほう|ほ)+$/, /ふくろう/] }
+  ];
+  function anyMatch(list, t) { var i; for (i = 0; i < list.length; i++) { if (list[i].test(t)) { return true; } } return false; }
+
+  // 返り値: {type:'sheep'|'animal'|'word', animal?, heard} | null
+  function matchTexts(texts) {
+    var i, j, t, first = null;
+    for (i = 0; i < texts.length; i++) {
+      t = normText(texts[i]);
+      if (!t) { continue; }
+      if (anyMatch(SHEEP_RE, t)) { return { type: 'sheep', heard: texts[i] }; }
+      for (j = 0; j < ANIMALS.length; j++) {
+        if (anyMatch(ANIMALS[j].re, t)) { return { type: 'animal', animal: ANIMALS[j], heard: texts[i] }; }
+      }
+    }
+    for (i = 0; i < texts.length; i++) { if (normText(texts[i])) { first = texts[i]; break; } }
+    return first ? { type: 'word', heard: first } : null;
+  }
+
+  // =====================================================================
+  //  総合判定：音声認識の文字と音の特徴から、結果の種類を決める
+  //  返り値 kind: 'silent' | 'short' | 'score' | 'ng'
+  // =====================================================================
+  function judge(texts, feat) {
+    var voicedOK = feat.status === 'ok', m;
+    if (feat.status === 'silent' && !texts.length) { return { kind: 'silent' }; }
+    if (feat.duration < 0.25 && !texts.length) { return { kind: 'short' }; }
+    m = texts.length ? matchTexts(texts) : null;
+    if (m && m.type === 'animal') { return { kind: 'ng', reason: 'animal', animal: m.animal.name, heard: m.heard }; }
+    if (m && m.type === 'sheep') {
+      if (voicedOK) { return { kind: 'score', result: scoreFeatures(feat) }; }
+      return { kind: 'ng', reason: 'unanalyzable', heard: m.heard };
+    }
+    // 音声認識で判別できない時は、音の特徴（「エ」の母音らしさ）で判定
+    if (voicedOK && feat.eLike && feat.duration >= 0.25) { return { kind: 'score', result: scoreFeatures(feat) }; }
+    if (m && m.type === 'word') { return { kind: 'ng', reason: 'word', heard: m.heard }; }
+    return { kind: 'ng', reason: 'unknown' };
+  }
+
+  root.SheepAnalyzer = {
+    SHEEP_REF: SHEEP_REF,
+    FFT_N: FFT_N,
+    AXES: AXES,
+    analyzeFrame: analyzeFrame,
+    analyzeChannel: analyzeChannel,
+    extractFeatures: extractFeatures,
+    scoreFeatures: scoreFeatures,
+    comment: comment,
+    matchTexts: matchTexts,
+    normText: normText,
+    judge: judge,
+    mean: mean
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

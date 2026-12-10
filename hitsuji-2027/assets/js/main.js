@@ -1,0 +1,683 @@
+/*!
+ * 羊度判定 2027 - 画面の動きと録音
+ */
+(function ($) {
+  'use strict';
+
+  // ---------------- 設定 ----------------
+  var SHARE_URL = 'https://cubic-check.jp/_test/hitsuji/'; // 本番URLが決まったら差し替える
+  var MAX_REC_MS = 6000;      // 録音の最長時間
+  var MEASURE_MS = 2600;      // 測定中の演出の長さ
+  var A = window.SheepAnalyzer;
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var params = new URLSearchParams(location.search);
+  var DEBUG = params.get('debug') === '1';
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var UA = navigator.userAgent;
+  var IS_IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && 'ontouchend' in document);
+
+  // LINEのアプリ内ブラウザでは、外部ブラウザで開き直す（LINE公式のパラメータ）
+  if (/\bLine\//i.test(UA) && params.get('openExternalBrowser') !== '1') {
+    params.set('openExternalBrowser', '1');
+    location.replace(location.pathname + '?' + params.toString() + location.hash);
+    return;
+  }
+  var IN_APP = /\bLine\/|FBAN|FBAV|Instagram|Twitter|MicroMessenger|YJApp/i.test(UA);
+
+  var $html = $('html');
+  var $screens = $('.p-screen');
+  var current = null;
+  var timers = {};
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function remPx() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 10; }
+  function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+  function easeOutBack(t) { var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
+  function easeInOut(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function vibrate(ms) { try { if (navigator.vibrate) { navigator.vibrate(ms); } } catch (e) { } }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function tween(ms, fn, ease, done) {
+    var t0 = performance.now();
+    if (REDUCED) { ms = 1; }
+    function step(now) {
+      var p = clamp((now - t0) / ms, 0, 1);
+      fn((ease || easeOutCubic)(p), p);
+      if (p < 1) { requestAnimationFrame(step); } else if (done) { done(); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  // =====================================================================
+  //  画面の切り替え
+  // =====================================================================
+  function show(id, opt) {
+    var $next = $('#' + id);
+    var $prev = current ? $('#' + current) : $();
+    opt = opt || {};
+    clearTimeout(timers.idle);
+    if ($prev.length && $prev[0] !== $next[0]) {
+      $prev.removeClass('is-active is-enter is-idle').addClass('is-leaving');
+      setTimeout(function () { $prev.removeClass('is-leaving'); }, 400);
+    }
+    if (id === 'result') { $html.removeClass('is-fixed').addClass('is-scroll'); } else { $html.removeClass('is-scroll').addClass('is-fixed'); }
+    window.scrollTo(0, 0);
+    $next.removeClass('is-enter is-idle is-leaving').addClass('is-active');
+    void $next[0].offsetWidth; // アニメーションを最初から再生させる
+    $next.addClass('is-enter');
+    current = id;
+    timers.idle = setTimeout(function () { $next.addClass('is-idle'); }, opt.idleDelay || 1300);
+    $(document).trigger('screen:' + id);
+  }
+
+  // =====================================================================
+  //  モーダル（共有・お知らせ）
+  // =====================================================================
+  var $modal = $('.js-modal');
+  function openModal() {
+    $modal.prop('hidden', false).removeClass('is-closing');
+    void $modal[0].offsetWidth;
+    $modal.addClass('is-open');
+  }
+  function closeModal() {
+    if ($modal.prop('hidden')) { return; }
+    $modal.removeClass('is-open').addClass('is-closing');
+    setTimeout(function () { $modal.prop('hidden', true).removeClass('is-closing is-message'); }, 260);
+  }
+  function openShare() {
+    $modal.removeClass('is-message');
+    $('.js-modal-title').text(current === 'result' ? '結果を共有する' : '診断を共有する');
+    $('.js-url').val(SHARE_URL);
+    $('.js-copy').text('コピー').removeClass('is-done');
+    openModal();
+  }
+  function showMessage(title, html) {
+    $modal.addClass('is-message');
+    $('.js-modal-title').text(title);
+    $('.js-modal-msg').html(html);
+    openModal();
+  }
+  function copyText(text) {
+    var ok = false, $t;
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return fallback(); });
+    }
+    function fallback() {
+      $t = $('<textarea readonly>').val(text).css({ position: 'fixed', top: 0, left: 0, opacity: 0 }).appendTo('body');
+      $t[0].select(); $t[0].setSelectionRange(0, text.length);
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      $t.remove();
+      return ok;
+    }
+    return Promise.resolve(fallback());
+  }
+  $(document).on('click', '.js-share', function () { openShare(); });
+  $(document).on('click', '.js-modal-close', closeModal);
+  $(document).on('keydown', function (e) { if (e.key === 'Escape') { closeModal(); } });
+  $('.js-url').on('focus click', function () { this.select(); });
+  $('.js-copy').on('click', function () {
+    var $b = $(this);
+    copyText(SHARE_URL).then(function (ok) {
+      $b.text(ok ? '完了' : '失敗').toggleClass('is-done', !!ok);
+      vibrate(10);
+      setTimeout(function () { $b.text('コピー').removeClass('is-done'); }, 1800);
+    });
+  });
+
+  // 押した感触（操作できる要素だけ）
+  $(document).on('pointerdown', '.c-pill, .c-start', function () { $(this).addClass('is-pressed'); });
+  $(document).on('pointerup pointercancel pointerleave', '.c-pill, .c-start', function () { $(this).removeClass('is-pressed'); });
+
+  // =====================================================================
+  //  マイクと音声認識
+  // =====================================================================
+  var audio = { ctx: null, stream: null, analyser: null, proc: null, td: null, gate: 0.006, noise: 0.002, pcm: [], recording: false };
+
+  function secureEnough() { return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'; }
+  function micErrorMessage(e) {
+    var name = (e && e.name) || '', msg;
+    if (!secureEnough()) { return 'マイクは https のページでしか使えません。'; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg = 'このブラウザではマイクが使えません。'; }
+    else if (name === 'NotAllowedError' || name === 'SecurityError') { msg = 'マイクの使用が許可されていません。<br>ブラウザの設定で、このページのマイクを許可してください。'; }
+    else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') { msg = '使えるマイクが見つかりませんでした。'; }
+    else if (name === 'NotReadableError' || name === 'TrackStartError') { msg = 'ほかのアプリがマイクを使っている可能性があります。<br>通話や録音のアプリを閉じてから、もう一度お試しください。'; }
+    else { msg = 'マイクを開始できませんでした。'; }
+    if (IN_APP) { msg += '<br><br>アプリ内のブラウザではマイクが使えないことがあります。<br>右上のメニューから「ブラウザで開く」を選び、SafariまたはChromeで開いてください。'; }
+    return msg;
+  }
+
+  function micAlive() {
+    return audio.stream && audio.stream.getAudioTracks().some(function (t) { return t.readyState === 'live'; }) && audio.ctx && audio.ctx.state !== 'closed';
+  }
+
+  function initMic() {
+    if (micAlive()) { return audio.ctx.resume(); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !secureEnough()) { return Promise.reject(new Error('unsupported')); }
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    audio.ctx = audio.ctx && audio.ctx.state !== 'closed' ? audio.ctx : new Ctx({ latencyHint: 'interactive' });
+    audio.ctx.resume();
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false }).then(function (stream) {
+      var ctx = audio.ctx, src = ctx.createMediaStreamSource(stream), mute = ctx.createGain();
+      audio.stream = stream;
+      audio.analyser = ctx.createAnalyser();
+      audio.analyser.fftSize = 2048;
+      audio.analyser.smoothingTimeConstant = 0;
+      audio.td = new Float32Array(audio.analyser.fftSize);
+      audio.proc = ctx.createScriptProcessor(4096, 1, 1);
+      mute.gain.value = 0;
+      src.connect(audio.analyser);
+      src.connect(audio.proc);
+      audio.proc.connect(mute);
+      mute.connect(ctx.destination);
+      audio.proc.onaudioprocess = function (ev) {
+        if (!audio.recording) { return; }
+        var input = ev.inputBuffer.getChannelData(0), copy = new Float32Array(input.length);
+        copy.set(input);
+        audio.pcm.push(copy);
+      };
+      return ctx.resume().then(calibrate);
+    });
+  }
+
+  function liveRms() {
+    var td = audio.td, s = 0, i;
+    audio.analyser.getFloatTimeDomainData(td);
+    for (i = 0; i < td.length; i++) { s += td[i] * td[i]; }
+    return Math.sqrt(s / td.length);
+  }
+  function dbFS(v) { return 20 * Math.log(Math.max(1e-8, v)) / Math.LN10; }
+
+  // 周囲の雑音を測って、声とみなす音量の基準を決める
+  function calibrate() {
+    return new Promise(function (resolve) {
+      var samples = [], t0 = performance.now();
+      (function loop() {
+        samples.push(liveRms());
+        if (performance.now() - t0 < 600) { setTimeout(loop, 30); return; }
+        samples.sort(function (a, b) { return a - b; });
+        audio.noise = clamp(samples[Math.floor(samples.length / 2)] || 0.0015, 0.0005, 0.04);
+        audio.gate = Math.pow(10, clamp(dbFS(audio.noise) + 9, -50, -28) / 20);
+        resolve();
+      })();
+    });
+  }
+
+  // iPhoneは音声認識の許可を別に聞かれるので、録音前に一度だけ聞いておく
+  var srWarmed = false;
+  function warmSpeech() {
+    if (!SR || srWarmed || !IS_IOS) { return; }
+    srWarmed = true;
+    try {
+      var r = new SR(), done = false;
+      r.lang = 'ja-JP';
+      var stop = function () { if (done) { return; } done = true; try { r.abort(); } catch (e) { } };
+      r.onstart = function () { setTimeout(stop, 150); };
+      r.onerror = stop; r.onend = function () { done = true; };
+      r.start();
+      setTimeout(stop, 2500);
+    } catch (e) { }
+  }
+
+  // 録音中の音声認識
+  var speech = { recog: null, texts: [], interim: '', ended: true, onEnd: null };
+  function startSpeech() {
+    speech.texts = []; speech.interim = ''; speech.ended = true; speech.recog = null;
+    if (!SR) { return; }
+    try {
+      var r = new SR();
+      r.lang = 'ja-JP'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 5;
+      r.onresult = function (e) {
+        var i, res, alts, j;
+        for (i = e.resultIndex; i < e.results.length; i++) {
+          res = e.results[i]; alts = [];
+          for (j = 0; j < res.length; j++) { alts.push(res[j].transcript); }
+          if (res.isFinal) { speech.texts = speech.texts.concat(alts); } else { speech.interim = alts[0] || speech.interim; }
+        }
+      };
+      r.onerror = function () { };
+      r.onend = function () { speech.ended = true; if (speech.onEnd) { speech.onEnd(); } };
+      speech.ended = false;
+      r.start();
+      speech.recog = r;
+    } catch (e) { speech.ended = true; speech.recog = null; }
+  }
+  function stopSpeech(maxWait) {
+    return new Promise(function (resolve) {
+      var finish = function () { speech.onEnd = null; var t = speech.texts.slice(); if (speech.interim) { t.push(speech.interim); } resolve(t); };
+      if (!speech.recog || speech.ended) { finish(); return; }
+      speech.onEnd = finish;
+      try { speech.recog.stop(); } catch (e) { finish(); return; }
+      setTimeout(function () { if (speech.onEnd) { finish(); } }, maxWait || 1500);
+    });
+  }
+  function abortSpeech() { try { if (speech.recog) { speech.recog.abort(); } } catch (e) { } speech.recog = null; speech.ended = true; }
+
+  // =====================================================================
+  //  01 TOP
+  // =====================================================================
+  var starting = false;
+  $('.js-start').on('click', function () {
+    if (starting) { return; }
+    starting = true;
+    vibrate(12);
+    warmSpeech();
+    initMic().then(function () {
+      starting = false;
+      show('rec');
+    }, function (e) {
+      starting = false;
+      showMessage('マイクが使えません', micErrorMessage(e));
+    });
+  });
+
+  // =====================================================================
+  //  03 録音
+  // =====================================================================
+  var $rec = $('#rec'), $recBtn = $('.js-rec'), $toast = $('.js-toast'), $pulse = $('.js-pulse');
+  var jumpImg = $('.js-sheep-jump img')[0];
+  var wave = { canvas: $('.js-wave')[0], ctx: null, w: 0, h: 0, dpr: 1, raf: 0, level: 0, prev: null, t0: 0, decaying: false };
+  var rec = { active: false, pointerId: null, startedAt: 0, maxTimer: 0, busy: false };
+
+  function sizeWave() {
+    var c = wave.canvas, r = c.getBoundingClientRect();
+    wave.dpr = Math.min(window.devicePixelRatio || 1, 3);
+    wave.w = r.width; wave.h = r.height;
+    c.width = Math.round(r.width * wave.dpr); c.height = Math.round(r.height * wave.dpr);
+    wave.ctx = c.getContext('2d');
+    wave.ctx.setTransform(wave.dpr, 0, 0, wave.dpr, 0, 0);
+    wave.ctx.clearRect(0, 0, wave.w, wave.h);
+  }
+  $(window).on('resize orientationchange', function () { if (current === 'rec') { sizeWave(); } });
+
+  // 声の波を「オシロスコープ」のように描く：毎回同じ位相から描くので、波がその場でうねって見える
+  var lp = new Float32Array(2048);
+  function computeWavePoints(td, sr, n) {
+    var i, k = 6, s = 0, len = td.length, idx = -1, period = 0, crosses = [], start, span, pts = [], peak = 1e-4, pos, a, f, v;
+    for (i = 0; i < len; i++) { s += td[i]; if (i >= k) { s -= td[i - k]; } lp[i] = s / Math.min(i + 1, k); }
+    for (i = 1; i < len; i++) { if (lp[i - 1] < 0 && lp[i] >= 0) { crosses.push(i); } }
+    if (crosses.length >= 3) {
+      var d = [];
+      for (i = 1; i < crosses.length; i++) { d.push(crosses[i] - crosses[i - 1]); }
+      d.sort(function (x, y) { return x - y; });
+      period = d[d.length >> 1];
+    }
+    if (!period || period < sr / 1200 || period > sr / 60) { period = sr / 220; }
+    // 倍音を落として、基本の波（うねり）だけを見せる
+    k = Math.max(3, Math.round(period / 5)); s = 0;
+    for (i = 0; i < len; i++) { s += td[i]; if (i >= k) { s -= td[i - k]; } lp[i] = s / Math.min(i + 1, k); }
+    crosses = [];
+    for (i = 1; i < len; i++) { if (lp[i - 1] < 0 && lp[i] >= 0) { crosses.push(i); } }
+    span = Math.min(period * 3.2, len * 0.7);
+    for (i = 0; i < crosses.length; i++) { if (crosses[i] + span < len) { idx = crosses[i]; break; } }
+    if (idx < 0) { idx = 0; }
+    start = idx;
+    for (i = start; i < start + span; i++) { if (Math.abs(lp[i]) > peak) { peak = Math.abs(lp[i]); } }
+    for (i = 0; i < n; i++) {
+      pos = start + span * i / (n - 1); a = Math.floor(pos); f = pos - a;
+      v = lp[a] * (1 - f) + lp[Math.min(a + 1, len - 1)] * f;
+      pts.push(v / peak);
+    }
+    return pts;
+  }
+
+  function drawWave(pts, amp) {
+    var c = wave.ctx, w = wave.w, h = wave.h, mid = h / 2, n = pts.length, r = remPx(), i;
+    var x0 = (w - 37.5 * r) / 2 - 2 * r, x1 = w - x0; // 波はデザインの幅に、少しはみ出す程度に描く
+    x0 = Math.max(0, x0); x1 = Math.min(w, x1);
+    c.clearRect(0, 0, w, h);
+    function path(dx, dy) {
+      c.beginPath();
+      for (i = 0; i < n; i++) {
+        var t = i / (n - 1), x = x0 + (x1 - x0) * t;
+        var env = Math.sin(Math.PI * t); // 端に向かって細くする
+        env = Math.pow(env, 0.6);
+        var y = mid - pts[i] * amp * env;
+        if (i === 0) { c.moveTo(x + dx, y + dy); } else { c.lineTo(x + dx, y + dy); }
+      }
+    }
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    c.lineWidth = 0.3 * r;
+    // 版ズレ（デザインの他の要素と同じ表現）
+    c.globalAlpha = 0.55; c.strokeStyle = '#ff00ff'; path(0.22 * r, -0.16 * r); c.stroke();
+    c.globalAlpha = 0.95; c.strokeStyle = '#fff100'; path(-0.24 * r, 0.24 * r); c.stroke();
+    c.globalAlpha = 1; c.strokeStyle = '#e88121'; path(0, 0); c.stroke();
+  }
+
+  function waveLoop(now) {
+    var td, rms, target, pts, i, amp, t;
+    wave.raf = requestAnimationFrame(waveLoop);
+    if (!audio.analyser) { return; }
+    rms = liveRms();
+    td = audio.td;
+    target = rec.active ? clamp((dbFS(rms) - dbFS(audio.gate)) / 24, 0, 1) : 0;
+    wave.level += (target - wave.level) * (target > wave.level ? 0.35 : 0.1);
+    pts = computeWavePoints(td, audio.ctx.sampleRate, 140);
+    if (wave.prev) { for (i = 0; i < pts.length; i++) { pts[i] = wave.prev[i] * 0.35 + pts[i] * 0.65; } }
+    wave.prev = pts;
+    amp = wave.h * 0.38 * wave.level;
+    drawWave(pts, amp);
+    // 羊と録音ボタンを音量に合わせて動かす
+    t = (now - wave.t0) / 1000;
+    if (jumpImg) {
+      jumpImg.style.transform = 'translateY(' + (-wave.level * 1.4 - Math.abs(Math.sin(t * 7)) * 0.25 * (0.3 + wave.level)) + 'rem) rotate(' + (-wave.level * 7 + Math.sin(t * 5) * 1.5) + 'deg)';
+    }
+    $pulse[0].style.transform = 'scale(' + (1 + wave.level * 0.22) + ')';
+    $pulse[0].style.opacity = String(wave.level * 0.8);
+    if (!rec.active && wave.level < 0.01) {
+      cancelAnimationFrame(wave.raf); wave.raf = 0;
+      wave.ctx.clearRect(0, 0, wave.w, wave.h);
+      $pulse[0].style.opacity = '0';
+    }
+  }
+
+  function resetRec() {
+    rec.active = false; rec.busy = false;
+    $rec.removeClass('is-recording');
+    $recBtn.removeClass('is-holding');
+    if (jumpImg) { jumpImg.style.transform = ''; }
+    $pulse.css({ opacity: 0 });
+    if (wave.ctx) { wave.ctx.clearRect(0, 0, wave.w, wave.h); }
+    wave.prev = null; wave.level = 0;
+  }
+
+  var toastTimer = 0;
+  function toast(html) {
+    clearTimeout(toastTimer);
+    $toast.html(html).removeClass('is-hide');
+    void $toast[0].offsetWidth;
+    $toast.addClass('is-show');
+    vibrate([20, 60, 20]);
+    toastTimer = setTimeout(hideToast, 2600);
+  }
+  function hideToast() {
+    if (!$toast.hasClass('is-show')) { return; }
+    $toast.removeClass('is-show').addClass('is-hide');
+    setTimeout(function () { $toast.removeClass('is-hide'); }, 320);
+  }
+
+  function beginRec(e) {
+    if (rec.active || rec.busy || current !== 'rec') { return; }
+    if (e && e.cancelable) { e.preventDefault(); }
+    if (!micAlive()) {
+      // 他のアプリに戻った後などでマイクが止まっていたら、つなぎ直す
+      initMic().then(function () { toast('準備ができました！<small>もう一度、ボタンを押しながら鳴いてください。</small>'); }, function (err) { showMessage('マイクが使えません', micErrorMessage(err)); });
+      return;
+    }
+    hideToast();
+    audio.ctx.resume();
+    rec.active = true;
+    rec.pointerId = e && e.pointerId != null ? e.pointerId : null;
+    if (rec.pointerId != null) { try { $recBtn[0].setPointerCapture(rec.pointerId); } catch (err) { } }
+    audio.pcm = [];
+    audio.recording = true;
+    startSpeech();
+    rec.startedAt = performance.now();
+    $rec.addClass('is-recording');
+    $recBtn.addClass('is-holding');
+    vibrate(15);
+    if (!wave.ctx || !wave.w) { sizeWave(); }
+    wave.t0 = performance.now();
+    if (!wave.raf) { wave.raf = requestAnimationFrame(waveLoop); }
+    rec.maxTimer = setTimeout(function () { endRec(); }, MAX_REC_MS);
+  }
+
+  function endRec(e) {
+    if (!rec.active) { return; }
+    if (e && rec.pointerId != null && e.pointerId != null && e.pointerId !== rec.pointerId) { return; }
+    clearTimeout(rec.maxTimer);
+    rec.active = false;
+    rec.busy = true;
+    audio.recording = false;
+    $recBtn.removeClass('is-holding');
+    vibrate(8);
+
+    var chunks = audio.pcm, total = 0, i, samples, off = 0, feat, frames;
+    audio.pcm = [];
+    for (i = 0; i < chunks.length; i++) { total += chunks[i].length; }
+    samples = new Float32Array(total);
+    for (i = 0; i < chunks.length; i++) { samples.set(chunks[i], off); off += chunks[i].length; }
+    frames = A.analyzeChannel(samples, audio.ctx.sampleRate);
+    feat = A.extractFeatures(frames);
+
+    var maybeEmpty = (feat.status === 'silent' || feat.duration < 0.25) && !speech.interim && !speech.texts.length;
+    if (maybeEmpty) {
+      stopSpeech(700).then(function (texts) {
+        var j = A.judge(texts, feat);
+        if (j.kind === 'silent' || j.kind === 'short') {
+          $rec.removeClass('is-recording');
+          rec.busy = false;
+          if (jumpImg) { jumpImg.style.transform = ''; }
+          toast(j.kind === 'silent' ? 'あれ？ 声が聞こえませんでした。<small>ボタンを押したまま「メェ～」と鳴いてください。</small>' : 'ちょっと短すぎます。<small>ボタンを押したまま「メェ～」と伸ばしてください。</small>');
+          return;
+        }
+        goMeasure(Promise.resolve(j), feat);
+      });
+      return;
+    }
+    goMeasure(stopSpeech(1500).then(function (texts) { return A.judge(texts, feat); }), feat, speech);
+  }
+
+  $recBtn.on('pointerdown', beginRec);
+  $recBtn.on('pointerup pointercancel lostpointercapture', endRec);
+  $recBtn.on('contextmenu', function (e) { e.preventDefault(); });
+  // キーボードでも操作できるように（スペース／Enterを押している間だけ録音）
+  $recBtn.on('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.originalEvent.repeat) { e.preventDefault(); beginRec(); } });
+  $recBtn.on('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); endRec(); } });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden && rec.active) {
+      clearTimeout(rec.maxTimer); audio.recording = false; abortSpeech(); resetRec();
+    }
+  });
+
+  $(document).on('screen:rec', function () {
+    resetRec();
+    $toast.removeClass('is-show is-hide');
+    setTimeout(sizeWave, 30);
+  });
+
+  // =====================================================================
+  //  04 測定
+  // =====================================================================
+  var STEPS = ['鳴き声の長さを確認中...', '声の高さを測定中...', 'ふるえ具合を分析中...', '音色を照合中...', '羊の鳴き声と比較中...', '最終判定中...'];
+  var arcEl = $('.js-arc')[0], CIRC = 2 * Math.PI * 100;
+  function setRing(p) {
+    arcEl.style.strokeDasharray = (CIRC * p / 100) + ' ' + CIRC;
+    $('.js-pct').text(Math.round(p));
+    $('.p-measure__ring').attr('aria-valuenow', Math.round(p));
+  }
+  function goMeasure(judgePromise, feat) {
+    var stepIdx = -1, $status = $('.js-status'), outcome = null, animDone = false;
+    setRing(0);
+    $status.text(STEPS[0]);
+    setTimeout(function () { show('measure', { idleDelay: 700 }); rec.busy = false; resetRec(); }, 260);
+    judgePromise.then(function (j) { outcome = j; maybeFinish(); }, function () { outcome = { kind: 'ng', reason: 'unknown' }; maybeFinish(); });
+    function maybeFinish() {
+      if (!outcome || !animDone) { return; }
+      setTimeout(function () { renderResult(outcome, feat); show('result', { idleDelay: 2600 }); }, 350);
+    }
+    setTimeout(function () {
+      tween(MEASURE_MS, function (k) {
+        var p = k * 100, s = Math.min(STEPS.length - 1, Math.floor(k * STEPS.length));
+        setRing(p);
+        if (s !== stepIdx) {
+          stepIdx = s;
+          $status.removeClass('is-swap').text(STEPS[s]);
+          void $status[0].offsetWidth;
+          $status.addClass('is-swap');
+        }
+      }, easeInOut, function () { animDone = true; vibrate(20); maybeFinish(); });
+    }, 600);
+  }
+
+  // =====================================================================
+  //  05 結果
+  // =====================================================================
+  var $result = $('#result');
+  var CATCH = [
+    ['あ', 107.9, 104.5, 0.921, -0.391], ['な', 128.6, 95.6, 0.966, -0.26], ['た', 150.4, 89.6, 0.992, -0.126], ['の', 172.9, 86.6, 1.0, 0.009],
+    ['羊', 196.5, 86.8, 0.989, 0.147], ['度', 220.1, 90.3, 0.96, 0.281], ['は', 242.1, 96.6, 0.913, 0.408], ['？', 261.6, 105.1, 0.854, 0.521]
+  ];
+  (function buildCatch() {
+    var html = CATCH.map(function (c, i) {
+      var deg = Math.atan2(c[4], c[3]) * 180 / Math.PI;
+      return '<span aria-hidden="true" style="--i:' + i + ';left:' + (c[1] / 10) + 'rem;top:' + ((c[2] - 0.88 * 24.42) / 10) + 'rem;transform:rotate(' + deg.toFixed(1) + 'deg)">' + c[0] + '</span>';
+    }).join('');
+    $('.js-catch').html(html);
+  })();
+
+  // レーダーチャート（カード内の座標：幅320・高さ244.2、中心159.5,122.37）
+  var RC = { x: 159.5, y: 122.37, R: 101.65, Ri: 100.98 };
+  function hexPts(r, vals) {
+    var out = [], i, ang, rr;
+    for (i = 0; i < 6; i++) {
+      ang = -Math.PI / 2 + i * Math.PI / 3;
+      rr = vals ? r * vals[i] : r;
+      out.push([RC.x + rr * Math.cos(ang), RC.y + rr * Math.sin(ang)]);
+    }
+    return out;
+  }
+  function ptsAttr(p) { return p.map(function (q) { return q[0].toFixed(2) + ',' + q[1].toFixed(2); }).join(' '); }
+  function buildRadar(withData) {
+    var s = '', i, a, b, outer = hexPts(RC.R), inner = hexPts(RC.Ri), ax = hexPts(95.5);
+    s += '<polygon points="' + ptsAttr(outer) + '" fill="#ffce92"/>';
+    s += '<polygon points="' + ptsAttr(inner) + '" fill="#fff"/>';
+    for (i = 0; i < 3; i++) {
+      a = ax[i]; b = ax[i + 3];
+      s += '<line x1="' + a[0].toFixed(2) + '" y1="' + a[1].toFixed(2) + '" x2="' + b[0].toFixed(2) + '" y2="' + b[1].toFixed(2) + '" stroke="#ffce92" stroke-width="2" stroke-linecap="round" stroke-dasharray="0 5.026"/>';
+    }
+    if (withData) {
+      s += '<polygon class="js-poly" points="' + ptsAttr(hexPts(0)) + '" fill="#e88121" fill-opacity=".62" stroke="#ea5504" stroke-width="2" stroke-linejoin="round"/>';
+      for (i = 0; i < 6; i++) { s += '<circle class="js-vtx" cx="' + RC.x + '" cy="' + RC.y + '" r="2.5" fill="#ea5504"/>'; }
+    }
+    $('.js-radar').html(s);
+  }
+  function animateRadar(vals) {
+    var poly = $('.js-poly')[0], dots = $('.js-vtx'), n = vals.length;
+    tween(1400, function (k, p) {
+      var v = [], i, local, pts;
+      for (i = 0; i < n; i++) {
+        local = clamp((p - i * 0.06) / (1 - 0.06 * (n - 1)), 0, 1);
+        v.push(vals[i] * easeOutBack(local));
+      }
+      pts = hexPts(RC.Ri, v);
+      poly.setAttribute('points', ptsAttr(pts));
+      for (i = 0; i < n; i++) { dots[i].setAttribute('cx', pts[i][0].toFixed(2)); dots[i].setAttribute('cy', pts[i][1].toFixed(2)); }
+    }, function (t) { return t; });
+  }
+
+  function confetti(big) {
+    var $c = $('<div class="c-confetti" aria-hidden="true"></div>'), n = big ? 28 : 14, i, ang, d, col = ['#fff100', '#ff00ff', '#e88121', '#fff', '#0081cc'];
+    var $num = $('.p-result__num b'), off = $num.offset(), inner = $('.p-result__inner').offset();
+    $c.css({ left: off.left - inner.left + $num.outerWidth() / 2, top: off.top - inner.top + $num.outerHeight() / 2 });
+    for (i = 0; i < n; i++) {
+      ang = Math.random() * Math.PI * 2; d = 6 + Math.random() * (big ? 14 : 9);
+      $c.append('<i style="background:' + col[i % col.length] + ';--tx:' + (Math.cos(ang) * d).toFixed(2) + 'rem;--ty:' + (Math.sin(ang) * d).toFixed(2) + 'rem;--r:' + Math.round(Math.random() * 360) + 'deg;animation-delay:' + (Math.random() * 0.15).toFixed(2) + 's;width:' + (0.5 + Math.random() * 0.7).toFixed(2) + 'rem;height:' + (0.5 + Math.random() * 0.7).toFixed(2) + 'rem"></i>');
+    }
+    $('.p-result__inner').append($c);
+    setTimeout(function () { $c.remove(); }, 2000);
+  }
+
+  var resultTimers = [];
+  function renderResult(j, feat) {
+    var ng = j.kind !== 'score', head, sub, r, vals, $bars = $('.js-bars');
+    resultTimers.forEach(clearTimeout); resultTimers = [];
+    $result.toggleClass('is-ng', ng).removeClass('is-final');
+    buildRadar(!ng);
+    if (ng) {
+      if (j.reason === 'animal') { head = 'それ、' + j.animal + 'では？'; sub = '「' + j.heard.slice(0, 14) + '」に聞こえました。'; }
+      else if (j.reason === 'word') { head = 'それ、人間の言葉では？'; sub = '「' + j.heard.slice(0, 14) + '」に聞こえました。'; }
+      else if (j.reason === 'unanalyzable') { head = '惜しい、もう一声！'; sub = '「メェ」に聞こえたけど、声が遠かったかも・・・'; }
+      else { head = 'それ、本当に羊？'; sub = '違う声に聞こえたけど・・・'; }
+      $('.js-headline').text(head);
+      $('.js-sub').text(sub);
+      $bars.empty();
+    } else {
+      r = j.result;
+      head = A.comment(r.total);
+      $('.js-headline').text(head[0]);
+      $('.js-sub').text(head[1]);
+      $('.js-num').text('0').attr('data-text', '0');
+      $bars.html(r.axes.map(function (a) {
+        return '<li class="p-result__bar"><span class="p-result__bar-name">' + esc(a.label) + '</span><span class="p-result__bar-track"><span class="p-result__bar-fill"></span></span><span class="p-result__bar-val">0</span></li>';
+      }).join(''));
+      vals = r.axes.map(function (a) { return a.s / 100; });
+      // 数字・チャート・バーを順番に動かす
+      resultTimers.push(setTimeout(function () {
+        tween(1500, function (k) {
+          var v = Math.round(r.total * k);
+          $('.js-num').text(v).attr('data-text', v);
+        }, easeOutCubic, function () {
+          $result.addClass('is-final');
+          vibrate(r.total >= 90 ? [30, 40, 30] : 18);
+          if (r.total >= 90) { confetti(r.total >= 100); }
+        });
+      }, 800));
+      resultTimers.push(setTimeout(function () { animateRadar(vals); }, 1000));
+      $bars.find('.p-result__bar').each(function (i) {
+        var $b = $(this), target = r.axes[i].s;
+        resultTimers.push(setTimeout(function () {
+          $b.find('.p-result__bar-fill').css({ transition: 'width .9s cubic-bezier(.22,1,.36,1)', width: 'calc((100% - .18rem) * ' + (target / 100) + ')' });
+          tween(900, function (k) { $b.find('.p-result__bar-val').text(Math.round(target * k)); });
+        }, 1300 + i * 110));
+      });
+    }
+    if (DEBUG && feat) {
+      $('.js-debug').prop('hidden', false).text(JSON.stringify({ judge: { kind: j.kind, reason: j.reason, heard: j.heard }, feat: feat }, function (k, v) { return typeof v === 'number' ? Math.round(v * 1000) / 1000 : v; }, 1));
+    }
+  }
+
+  $('.js-retry').on('click', function () {
+    initMic().then(function () { show('rec'); }, function (e) { showMessage('マイクが使えません', micErrorMessage(e)); });
+  });
+  $('.js-home').on('click', function () { show('top'); });
+
+  // =====================================================================
+  //  確認用（?demo=rec / recording / measure / result / ng / 100）
+  //  マイクを使わずに各画面の見た目を確認できる
+  // =====================================================================
+  function demo(kind) {
+    var fake = function (v) { return { kind: 'score', result: { total: v, axes: A.AXES.map(function (a, i) { return { label: a.label, s: [92, 78, 64, 85, 100, 71][i] }; }) } }; };
+    if (kind === 'rec') { show('rec'); return true; }
+    if (kind === 'recording') {
+      show('rec'); setTimeout(function () { $rec.addClass('is-recording'); $recBtn.addClass('is-holding'); sizeWave(); var pts = []; for (var i = 0; i < 140; i++) { pts.push(Math.sin(i / 139 * Math.PI * 2 * 3.2) * 0.8 + Math.sin(i / 139 * Math.PI * 2 * 9.6) * 0.2); } drawWave(pts, wave.h * 0.3); }, 900); return true;
+    }
+    if (kind === 'measure') { show('measure'); setRing(75); $('.js-status').text('声の高さを測定中...'); return true; }
+    if (kind === 'result' || kind === '100') { var f = fake(kind === '100' ? 100 : 80); if (kind === '100') { f.result.axes.forEach(function (a) { a.s = 100; }); } renderResult(f, null); show('result', { idleDelay: 2600 }); return true; }
+    if (kind === 'ng') { renderResult({ kind: 'ng', reason: 'unknown' }, null); show('result', { idleDelay: 2600 }); return true; }
+    if (kind === 'dog') { renderResult({ kind: 'ng', reason: 'animal', animal: '犬', heard: 'ワンワン' }, null); show('result', { idleDelay: 2600 }); return true; }
+    return false;
+  }
+
+  // =====================================================================
+  //  羊の基準値づくり（?calibrate=1）：本物の羊の録音ファイルから SHEEP_REF を作る
+  // =====================================================================
+  function calibrateMode() {
+    showMessage('羊の基準値をつくる', '<input type="file" accept="audio/*" multiple class="js-calib-files"><pre class="js-calib-out" style="white-space:pre-wrap;font:1.1rem/1.5 ui-monospace,monospace;margin-top:1rem"></pre>');
+    $(document).on('change', '.js-calib-files', function () {
+      var files = this.files, Ctx = window.AudioContext || window.webkitAudioContext, ctx = new Ctx(), feats = [], idx = 0, $out = $('.js-calib-out').text('解析中…');
+      (function next() {
+        if (idx >= files.length) {
+          if (!feats.length) { $out.text('有効な鳴き声が見つかりませんでした'); return; }
+          var avg = function (k) { return Math.round(A.mean(feats.map(function (f) { return f[k]; })) * 100) / 100; };
+          $out.text('// ' + feats.length + '件の録音から算出\nSHEEP_REF = ' + JSON.stringify({ duration: avg('duration'), f0: Math.round(avg('f0')), vibrato: avg('vibrato'), tremolo: avg('tremolo'), centroid: Math.round(avg('centroid')), voiced: Math.min(avg('voiced'), 1), slope: avg('slope') }, null, 2));
+          return;
+        }
+        files[idx++].arrayBuffer().then(function (b) { return ctx.decodeAudioData(b); }).then(function (buf) {
+          var f = A.extractFeatures(A.analyzeChannel(buf.getChannelData(0), buf.sampleRate));
+          if (f.status === 'ok') { feats.push(f); }
+          next();
+        }, next);
+      })();
+    });
+  }
+
+  // ---------------- 開始 ----------------
+  function boot() {
+    var d = params.get('demo');
+    if (params.get('calibrate') === '1') { show('top'); calibrateMode(); return; }
+    if (d && demo(d)) { return; }
+    show('top');
+  }
+  $(window).on('pageshow', function (e) { if (e.originalEvent.persisted) { resetRec(); } });
+  $('.p-screen').removeClass('is-active');
+  boot();
+})(jQuery);

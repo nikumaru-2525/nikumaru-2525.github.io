@@ -523,7 +523,7 @@ html.is-scroll .p-result.is-active { position: relative; }
 }
 .p-result__retry, .p-result__share { position: relative; display: block; margin: 0 auto; }
 .p-result__share { margin-top: 1.55rem; }
-.p-result__back { margin-top: 1.73rem; font-size: 1.5rem; line-height: 1; color: var(--blue); }
+.p-result__back { margin-top: 1.73rem; font-size: 1.2rem; line-height: 1; color: var(--blue); }
 .p-result__back button { color: var(--blue); }
 
 /* ---------- ピル型ボタン（版ズレ付き） ---------- */

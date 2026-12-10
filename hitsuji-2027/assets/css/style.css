@@ -485,7 +485,7 @@ html.is-scroll .p-result.is-active { position: relative; }
 }
 
 .p-result__headline { text-align: center; color: var(--red); font-size: 2.29rem; line-height: 1; white-space: nowrap; }
-.p-result__sub { margin-top: .617rem; text-align: center; color: var(--red); font-size: 1.1rem; line-height: 1; white-space: nowrap; }
+.p-result__sub { margin-top: 1.617rem; text-align: center; color: var(--red); font-size: 1.1rem; line-height: 1; white-space: nowrap; }
 .p-result__radar { position: relative; height: 24.42rem; margin-top: 2.246rem; }
 .p-result__radar svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .p-result__lbl {

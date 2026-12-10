@@ -2727,3 +2727,20 @@ br.u-spl, br.u-pcl { display: none; }
 }
 /* サービスカードの丸ボタン：矢印を円の中心に置き、ホバー時も中心から動かさない */
 .p-scard .c-circle::before, .p-scard:hover .c-circle::before { transform: translate(-29%, 6%) rotate(45deg); }
+/* サービスカード：ホバーで少し上に動かす（登場アニメの時間差は残し、ホバーだけ遅れなく反応させる） */
+#js-scards > .p-scard { transition: opacity .9s var(--ease), transform 1.1s var(--ease), translate .45s var(--ease); }
+#js-scards.is-visible > .p-scard:nth-child(n) { transition-delay: var(--sd, 0s), var(--sd, 0s), 0s; }
+#js-scards.is-visible > .p-scard:nth-child(2) { --sd: .08s; }
+#js-scards.is-visible > .p-scard:nth-child(3) { --sd: .16s; }
+#js-scards.is-visible > .p-scard:nth-child(4) { --sd: .24s; }
+@media (hover: hover) { #js-scards > .p-scard:hover { translate: 0 -.6rem; } }
+/* サービスカード：ホバーで地を金（#ceaf63）に。番号は白、丸ボタンは白地に黒の矢印 */
+#js-scards > .p-scard { transition: opacity .9s var(--ease), transform 1.1s var(--ease), translate .45s var(--ease), background-color .4s; }
+#js-scards.is-visible > .p-scard:nth-child(n) { transition-delay: var(--sd, 0s), var(--sd, 0s), 0s, 0s; }
+.p-scard__num { transition: color .4s; }
+.p-scard .c-circle { transition: transform .5s var(--ease), background-color .4s, color .4s; }
+@media (hover: hover) {
+  #js-scards > .p-scard:hover { background: #ceaf63; }
+  .p-scard:hover .p-scard__num { color: #fff; }
+  .p-scard:hover .c-circle { background: #fff; color: var(--c-black); }
+}

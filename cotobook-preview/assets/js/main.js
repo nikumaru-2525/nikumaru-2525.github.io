@@ -594,19 +594,23 @@
       ticking = false;
       var top = sec.getBoundingClientRect().top;
       if (top > mh * 1.2 || top < -(reveal + hold + mh)) { return; }
-      // 本文のフェードは画面の6割まで来たところから始める
-      var tm = reduced ? 1 : clamp((mh * .4 - top) / (reveal + mh * .4));
+      // 見出しと本文は、画面に固定されてから（セクションの上端が画面の上端に着いてから）現れる
+      var pinned = top <= 1;
+      var tm = reduced ? 1 : clamp(-top / reveal);
       // 固定中だけ本文を押し上げる（画面に収まらない分）
       var tt = reduced ? 1 : clamp(-top / reveal);
       // PC：時間で上から順に表示／SP：下半分の窓に入ってきた行から表示（流れる位置に合わせる）
       var f = pc ? -soft * .5 + tm * (textH + soft * .5) : over * tt + winH * .82 - textTop - soft * .4;
+      // SP も固定されるまでは本文を出さず、固定後に画面の3割ぶんのスクロールでふわっと出す
+      if (!pc && !reduced) { f = -soft * .5 + clamp(-top / (mh * .3)) * (f + soft * .5); }
       text.style.setProperty('--f', f.toFixed(1));
       mover.style.transform = over ? 'translate3d(0,' + (-over * tt).toFixed(1) + 'px,0)' : '';
       if (!reduced) {
         var tz = clamp((mh - top) / (mh + reveal + hold));
         img.style.transform = 'scale(' + (1.1 - .1 * tz).toFixed(4) + ')';
       }
-      if (top < mh * .6) { ttl.classList.add('is-visible'); }
+      ttl.classList.toggle('is-visible', reduced || pinned);
+      sec.classList.toggle('is-pinned', reduced || pinned);
       prof.classList.toggle('is-show', pc ? tm > .78 : tt > .7);
     }
     sec.classList.add('is-ready');

@@ -3113,3 +3113,25 @@ html body .p-hero__slide img { object-position: 50% 50% !important; transform: s
 .c-grain--in { z-index: 1; }
 .p-svch__bg { overflow: hidden; }
 .c-reveal::after { z-index: 2; }
+/* お問い合わせ（SP）：1行目だけ上の余白が広かったので、ほかの行とそろえる */
+@media (max-width: 1023px) {
+  #js-form#js-form .p-form__row:first-child > .p-form__label { margin-top: 0 !important; }
+}
+/* 会社概要（PC）：表の一番上の罫線を金ではなく、他の罫線と同じ色に */
+@media (min-width: 1024px) {
+  #company#company .p-company__table { border-top-color: rgba(255, 255, 255, .18); }
+}
+/* お問い合わせ：「Contact」の大きさと日本語との空きを、トップの見出し（Service／Information／Access）とそろえる */
+.p-contact__en { font-size: 5.2rem; }
+@media (min-width: 1024px) {
+  .p-contact__en { font-size: 12rem; }
+}
+@media (min-width: 1024px) {
+  .page-contact .p-contact__head .p-contact__ja { margin-top: 3.333rem; }
+}
+@media (max-width: 1023px) {
+  .page-contact .p-contact__head .p-contact__ja { margin-top: 2.121rem; }
+}
+/* Message：見出しと本文は、写真が画面に固定されてから現れる（固定前は本文の薄い文字も出さない） */
+.p-message.is-ready .p-message__text { opacity: 0; transition: opacity .8s var(--ease); }
+.p-message.is-ready.is-pinned .p-message__text { opacity: 1; }

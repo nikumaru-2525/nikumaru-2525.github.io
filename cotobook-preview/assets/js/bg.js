@@ -10,8 +10,8 @@
   /* ---------- FV の写真にも粒子を重ねる（正規分布のノイズ画像を作って並べる） ---------- */
   (function () {
     var hero = document.querySelector('.p-hero, .p-svch');
-    // 下層ページの写真（ヒーローの写真・本文中の写真）にも同じ粒子を重ねる
-    var photos = document.querySelectorAll('.p-svch__bg, .page-recruit figure.c-reveal');
+    // 粒子はファーストビューの写真だけ（下層ページはヒーローの写真）。本文中の写真には載せない
+    var photos = document.querySelectorAll('.p-svch__bg');
     if (!hero && !photos.length) { return; }
     var N = 256, c = document.createElement('canvas');
     c.width = c.height = N;

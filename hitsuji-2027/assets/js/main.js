@@ -10,6 +10,8 @@
   var MEASURE_MS = 2600;      // 測定中の演出の長さ
   var A = window.SheepAnalyzer;
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // 検証用：?sr=0 で音声認識を使わない（iPhoneで録音が無音になる問題の切り分け）
+  if (new URLSearchParams(location.search).get('sr') === '0') { SR = null; }
   var params = new URLSearchParams(location.search);
   var DEBUG = params.get('debug') === '1';
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -621,7 +623,7 @@
       });
     }
     if (DEBUG && feat) {
-      $('.js-debug').prop('hidden', false).text(JSON.stringify({ judge: { kind: j.kind, reason: j.reason, heard: j.heard }, feat: feat }, function (k, v) { return typeof v === 'number' ? Math.round(v * 1000) / 1000 : v; }, 1));
+      $('.js-debug').prop('hidden', false).text(JSON.stringify({ judge: { kind: j.kind, reason: j.reason, heard: j.heard }, sr: !!SR, gate: audio.gate, noise: audio.noise, feat: feat }, function (k, v) { return typeof v === 'number' ? Math.round(v * 1000) / 1000 : v; }, 1));
     }
   }
 

@@ -225,7 +225,7 @@
     s = s.replace(/[\sー〜～~、。・!！?？,.「」『』…\-]/g, '');
     return s.replace(/(.)\1+/g, '$1'); // 「めええ」→「めえ」
   }
-  var SHEEP_RE = [/めえ/, /^(め|めい|目|芽|姪|べえ|me|meh|ba|bah|may|mei)+$/];
+  var SHEEP_RE = [/めえ|めあ|んめ|まあ|べえ|ばあ|めー|まー/, /^(め|めい|目|芽|姪|べ|ば|ま|me|meh|ba|bah|baa|maa|may|mei)+$/];
   var ANIMALS = [
     { name: '猫', re: [/にゃ|みゃあ|みゃお|meow|nya|猫|ねこ/, /^(みゃ|mew)+$/] },
     { name: '犬', re: [/わん|ばう|woof|wof|bow|犬|いぬ/, /^(わう|wan)+$/] },

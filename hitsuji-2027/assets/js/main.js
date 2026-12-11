@@ -409,6 +409,44 @@
     setTimeout(function () { $toast.removeClass('is-hide'); }, 320);
   }
 
+  // ---- 確認用（?debug=1）：判定の数値と、録音した声の保存 ----
+  var lastRec = null;
+  function judgeDbg(texts, feat) {
+    var j = A.judge(texts, feat);
+    if (DEBUG) { showRecDbg(j, feat); }
+    return j;
+  }
+  function wavBlob(x, sr) {
+    var n = x.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf), i, s;
+    function str(o, t) { for (var q = 0; q < t.length; q++) { v.setUint8(o + q, t.charCodeAt(q)); } }
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt '); v.setUint32(16, 16, true);
+    v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, n * 2, true);
+    for (i = 0; i < n; i++) { s = Math.max(-1, Math.min(1, x[i])); v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+  function showRecDbg(j, feat) {
+    var $b = $('.js-recdbg'), r2 = function (v) { return typeof v === 'number' ? Math.round(v * 100) / 100 : v; };
+    if (!$b.length) {
+      $b = $('<div class="js-recdbg" style="position:fixed;left:8px;right:8px;bottom:8px;z-index:95;background:rgba(0,0,0,.8);color:#fff;font:11px/1.5 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap"></div>').appendTo('body');
+      $b.on('click', '.js-recsave', saveRec);
+    }
+    var txt = '判定: ' + j.kind + (j.heard ? '（' + j.heard + '）' : '') + (j.result ? '  ' + j.result.total + '点' : '') +
+      '\nエの割合 ' + r2(feat.eFrac) + '（0.5以上で合格） エの連続 ' + r2(feat.eRun) + '秒（0.12以上）' +
+      '\nF1 ' + Math.round(feat.f1 || 0) + 'Hz  F2 ' + Math.round(feat.f2 || 0) + 'Hz  高さ ' + Math.round(feat.f0 || 0) + 'Hz  長さ ' + r2(feat.duration) + '秒';
+    $b.html('').text(txt).append('<br><button type="button" class="js-recsave" style="margin-top:6px;padding:6px 12px;border-radius:6px;border:0;background:#fff;color:#000;font:bold 12px sans-serif">この録音を保存</button>');
+  }
+  function saveRec() {
+    if (!lastRec) { return; }
+    var d = new Date(), p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var name = 'hitsuji_' + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds()) + '.wav';
+    var blob = wavBlob(lastRec.samples, lastRec.sr), file = null;
+    try { file = new File([blob], name, { type: 'audio/wav' }); } catch (e) { }
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file] }).catch(function () { }); return; }
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+
   // 羊以外の声だった時の、録音画面のお知らせ
   var REJECT = { animal: 1, word: 1, notsheep: 1 };
   function rejectHtml(j) {
@@ -466,11 +504,12 @@
     for (i = 0; i < chunks.length; i++) { samples.set(chunks[i], off); off += chunks[i].length; }
     frames = A.analyzeChannel(samples, audio.ctx.sampleRate);
     feat = A.extractFeatures(frames);
+    if (DEBUG) { lastRec = { samples: samples, sr: audio.ctx.sampleRate }; }
 
     var maybeEmpty = (feat.status === 'silent' || feat.duration < 0.25) && !speech.interim && !speech.texts.length;
     if (maybeEmpty) {
       stopSpeech(700).then(function (texts) {
-        var j = A.judge(texts, feat);
+        var j = judgeDbg(texts, feat);
         if (j.kind === 'silent' || j.kind === 'short') {
           toastOnRec(j.kind === 'silent' ? 'あれ？ 声が聞こえませんでした。<small>ボタンを押したまま「メェ～」と鳴いてください。</small>' : 'ちょっと短すぎます。<small>ボタンを押したまま「メェ～」と伸ばしてください。</small>');
           return;
@@ -481,14 +520,14 @@
       return;
     }
     // 音声認識が動いていない（iPhoneなど）時と、録音中に動物の名前がもう聞こえている時は、その場で判定してお知らせを出す
-    var early = (!speech.recog || speech.ended) ? A.judge([], feat) : null;
+    var early = (!speech.recog || speech.ended) ? judgeDbg([], feat) : null;
     if (!early) {
       var heardNow = speech.texts.slice(); if (speech.interim) { heardNow.push(speech.interim); }
       var mm = heardNow.length ? A.matchTexts(heardNow) : null;
       if (mm && mm.type === 'animal') { abortSpeech(); early = { kind: 'animal', animal: mm.animal.name, heard: mm.heard }; }
     }
     if (early && REJECT[early.kind]) { toastOnRec(rejectHtml(early)); return; }
-    goMeasure(early ? Promise.resolve(early) : stopSpeech(1500).then(function (texts) { return A.judge(texts, feat); }), feat, speech);
+    goMeasure(early ? Promise.resolve(early) : stopSpeech(1500).then(function (texts) { return judgeDbg(texts, feat); }), feat, speech);
   }
 
   $recBtn.on('pointerdown', beginRec);

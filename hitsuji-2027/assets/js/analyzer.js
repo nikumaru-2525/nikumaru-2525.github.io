@@ -31,8 +31,8 @@
   };
   var E_VOWEL_THRESHOLD = -4; // （旧）「エ」の母音らしさのしきい値（dB）。参考値として残す
   // 羊以外の声をはじく基準（音声認識が使えない時。iPhoneなど）
-  //   「エ」の響きのフレームが25%未満なら「羊の声ではない」とする（点数が高くても、エの響きがなければはじく）
-  var E_FRAC_MIN = 0.25;
+  //   羊の声と認めるのは「エ」の響きが声の半分以上を占め、0.12秒以上続いた時だけ。それ以外は結果に進めない
+  var E_FRAC_MIN = 0.5, E_RUN_MIN = 0.12;
   var FFT_N = 2048;
   var FRAME_RATE = 60;
 
@@ -222,13 +222,22 @@
     n3 = Math.max(1, Math.floor(st.length * 0.3));
     slope = mean(st.slice(-n3)) - mean(st.slice(0, n3));
     eIndex = mean(keep.map(function (f) { return 10 * Math.log((f.hi + 1e-14) / (f.mid + 1e-14)) / Math.LN10; }));
-    // 「エ」の母音らしさ：大きめの声のフレームのうち、エの響きになっている割合
-    var loud = voiced.filter(function (f) { return f.rms >= maxR * 0.3 && f.f1 > 0; });
-    var eFrac = loud.length ? loud.filter(function (f) { return isEVowel(f.f1, f.f2); }).length / loud.length : 0;
+    // 「エ」の母音らしさ：大きめの声のフレームで、前後5フレームの中央値の響きがエになっている割合と、エが続いた最長時間
+    var isLoudV = function (f) { return f && f.f0 > 0 && f.clarity > 0.7 && f.rms > thr && f.rms >= maxR * 0.3 && f.f1 > 0; };
+    var nV = 0, nE = 0, eRunN = 0, eRunBest = 0, f1s = [], f2s = [], w1, w2, k, m1, m2;
+    for (i = 0; i < frames.length; i++) {
+      if (!isLoudV(frames[i])) { continue; }
+      w1 = []; w2 = [];
+      for (k = i - 2; k <= i + 2; k++) { if (isLoudV(frames[k])) { w1.push(frames[k].f1); w2.push(frames[k].f2); } }
+      m1 = median(w1); m2 = median(w2); f1s.push(m1); f2s.push(m2); nV++;
+      if (isEVowel(m1, m2)) { nE++; eRunN++; if (eRunN > eRunBest) { eRunBest = eRunN; } } else { eRunN = 0; }
+    }
+    var eFrac = nV ? nE / nV : 0, eRun = eRunBest / FRAME_RATE;
     return {
       status: 'ok', duration: duration, f0: 440 * Math.pow(2, median(st) / 12), vibrato: vib, tremolo: trem,
       centroid: median(keep.map(function (f) { return f.centroid; })), voiced: keep.length / seg.length,
-      slope: slope, eIndex: eIndex, eFrac: eFrac, eLike: eFrac >= E_FRAC_MIN, peak: maxR,
+      slope: slope, eIndex: eIndex, eFrac: eFrac, eRun: eRun, f1: f1s.length ? median(f1s) : 0, f2: f2s.length ? median(f2s) : 0,
+      eLike: eFrac >= E_FRAC_MIN && eRun >= E_RUN_MIN, peak: maxR,
       // 伸び：鳴いている間、最大音量の半分以上を保っている割合
       sustain: seg.filter(function (f) { return f.rms >= maxR * 0.5; }).length / seg.length
     };
@@ -379,7 +388,7 @@
     if (!voicedOK) { return { kind: 'ng', reason: 'unknown' }; }
     // 文字が取れない（iPhoneなど）、または羊・動物以外の言葉の時は、声の響きで羊の声かを見る
     sc = scoreFeatures(feat);
-    if (feat.eFrac >= E_FRAC_MIN) { return { kind: 'score', result: sc }; }
+    if (feat.eLike) { return { kind: 'score', result: sc }; }
     if (m && m.type === 'word') { return { kind: 'word', heard: m.heard }; }
     return { kind: 'notsheep' };
   }

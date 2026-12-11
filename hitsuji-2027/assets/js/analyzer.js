@@ -31,8 +31,8 @@
   };
   var E_VOWEL_THRESHOLD = -4; // （旧）「エ」の母音らしさのしきい値（dB）。参考値として残す
   // 羊以外の声をはじく基準（音声認識が使えない時。iPhoneなど）
-  //   「エ」の響きのフレームが25%未満で、本物の羊との近さも75点未満なら「羊の声ではない」とする
-  var E_FRAC_MIN = 0.25, SHEEP_SCORE_PASS = 75;
+  //   「エ」の響きのフレームが25%未満なら「羊の声ではない」とする（点数が高くても、エの響きがなければはじく）
+  var E_FRAC_MIN = 0.25;
   var FFT_N = 2048;
   var FRAME_RATE = 60;
 
@@ -379,7 +379,7 @@
     if (!voicedOK) { return { kind: 'ng', reason: 'unknown' }; }
     // 文字が取れない（iPhoneなど）、または羊・動物以外の言葉の時は、声の響きで羊の声かを見る
     sc = scoreFeatures(feat);
-    if (feat.eFrac >= E_FRAC_MIN || sc.total >= SHEEP_SCORE_PASS) { return { kind: 'score', result: sc }; }
+    if (feat.eFrac >= E_FRAC_MIN) { return { kind: 'score', result: sc }; }
     if (m && m.type === 'word') { return { kind: 'word', heard: m.heard }; }
     return { kind: 'notsheep' };
   }

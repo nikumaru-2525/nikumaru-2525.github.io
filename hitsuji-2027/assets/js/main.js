@@ -695,7 +695,7 @@
       $bars.find('.p-result__bar').each(function (i) {
         var $b = $(this), target = r.axes[i].s;
         resultTimers.push(setTimeout(function () {
-          $b.find('.p-result__bar-fill').css({ transition: 'width .9s cubic-bezier(.22,1,.36,1)', width: 'calc((100% - .18rem) * ' + (target / 100) + ')' });
+          $b.find('.p-result__bar-fill').css({ transition: 'width .9s cubic-bezier(.22,1,.36,1)', width: 'calc((100% - .188rem) * ' + (target / 100) + ')' });
           tween(900, function (k) { $b.find('.p-result__bar-val').text(Math.round(target * k)); });
         }, 1300 + i * 110));
       });

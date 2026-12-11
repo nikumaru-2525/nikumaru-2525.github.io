@@ -174,7 +174,9 @@
     return {
       status: 'ok', duration: duration, f0: 440 * Math.pow(2, median(st) / 12), vibrato: vib, tremolo: trem,
       centroid: median(keep.map(function (f) { return f.centroid; })), voiced: keep.length / seg.length,
-      slope: slope, eIndex: eIndex, eLike: eIndex > E_VOWEL_THRESHOLD, peak: maxR
+      slope: slope, eIndex: eIndex, eLike: eIndex > E_VOWEL_THRESHOLD, peak: maxR,
+      // 伸び：鳴いている間、最大音量の半分以上を保っている割合
+      sustain: seg.filter(function (f) { return f.rms >= maxR * 0.5; }).length / seg.length
     };
   }
 
@@ -190,28 +192,58 @@
   // 範囲[lo, hi]からどれだけ外れているか（オクターブ単位）。範囲内なら0
   function bandDist(v, lo, hi) { v = Math.max(v, 1e-3); return v < lo ? log2(lo / v) : (v > hi ? log2(v / hi) : 0); }
 
+  // ---------------------------------------------------------------------
+  //  本物の羊の鳴き声（2026-12-11 audiostockサンプル4本から切り出した26鳴き）
+  //  [長さ(秒), 高さ(Hz), 音程のふるえ(半音), 音量のふるえ(dB), 音色(Hz), 伸び(割合), 抑揚(半音)]
+  //  羊は大人と子羊で声が大きく違うため、平均とは比べず
+  //  「いちばん近い本物の羊」との近さで採点する（全項目が同じ羊に近くないと高得点にならない）
+  // ---------------------------------------------------------------------
+  var SHEEP_SAMPLES = [
+    [0.983,351.5,0.071,0.346,2479,0.542,-0.89],[1.283,175,0.082,0.838,1312,0.364,-0.996],[0.75,169.2,0.043,0.679,1322,0.756,-0.355],
+    [0.633,208.3,0.265,0.471,1296,0.763,-0.697],[1.617,176.8,0.219,1.427,1350,0.66,1.12],[1.233,171.5,0.057,0.432,1978,0.676,-0.504],
+    [1.133,169.4,0.033,0.7,1446,0.765,-0.672],[1.617,171.4,0.208,1.46,1142,0.443,0.28],[0.783,217.6,0.274,0.893,1626,0.83,-0.577],
+    [1.133,324.9,0.193,0.632,1099,0.632,0.009],[0.433,267.1,0.387,1.935,946,0.385,0.401],[0.517,163,0.217,0.7,872,0.839,-1.836],
+    [0.467,166.4,0.184,1.294,936,0.714,-1.155],[0.45,178.4,0.262,2.167,1029,0.444,-0.169],[0.533,170.3,0.3,1.974,936,0.625,0.491],
+    [0.683,171.5,0.234,1.517,1129,0.488,-1.989],[0.733,144.6,0.208,1.604,578,0.182,-4.186],[0.767,180.8,0.113,0.859,1450,0.957,-0.688],
+    [0.583,412.1,0.34,2.075,2977,0.457,0.655],[0.533,389.6,0.134,0.984,3007,0.625,-0.061],[1.817,306.2,0.735,1.154,1042,0.183,-0.312],
+    [0.85,386.5,0.533,1.07,2714,0.373,-2.28],[0.4,375.9,0.675,1.791,2836,0.542,-3.629],[0.867,394.5,0.286,1.038,2958,0.308,-1.059],
+    [0.633,158.6,0.201,0.354,1830,0.789,0.003],[1.567,161.2,0.288,0.528,1727,0.404,2.51]
+  ];
+  // 各項目の「羊どうしのばらつき」（20〜80%の幅の半分。長さ・高さ・ふるえ・音色は対数）。この幅だけずれると約60点
+  var SCALE = { duration: 0.419, f0: 0.366, vibrato: 0.488, tremolo: 0.466, centroid: 0.44, sustain: 0.189, slope: 0.717 };
+  function lg(v) { return Math.log(Math.max(v, 1e-3)); }
+  function near(a, b, sc) { return gauss((a - b) / sc, 1); }
   var AXES = [
-    { key: 'length', label: '長さ', w: 0.15, score: function (f) { return gauss(bandDist(f.duration, SHEEP_REF.durLo, SHEEP_REF.durHi), 0.45); } },
-    { key: 'pitch', label: '高さ', w: 0.15, score: function (f) { return gauss(12 * bandDist(f.f0, SHEEP_REF.f0Lo || SHEEP_REF.f0, SHEEP_REF.f0Hi || SHEEP_REF.f0), 2.5); } },
-    { key: 'quaver', label: 'ふるえ', w: 0.25, score: function (f) { return 0.6 * gauss(bandDist(f.vibrato, SHEEP_REF.vibLo, SHEEP_REF.vibHi), 0.6) + 0.4 * gauss(bandDist(f.tremolo, SHEEP_REF.tremLo, SHEEP_REF.tremHi), 0.6); } },
-    { key: 'tone', label: '音色', w: 0.15, score: function (f) { return gauss(bandDist(f.centroid, SHEEP_REF.cenLo || SHEEP_REF.centroid, SHEEP_REF.cenHi || SHEEP_REF.centroid), 0.45); } },
-    { key: 'sustain', label: '伸び', w: 0.15, score: function (f) { return f.voiced >= SHEEP_REF.voiced ? 100 : gauss(SHEEP_REF.voiced - f.voiced, 0.12); } },
-    { key: 'contour', label: '抑揚', w: 0.15, score: function (f) { var d = f.slope < SHEEP_REF.slopeLo ? SHEEP_REF.slopeLo - f.slope : (f.slope > SHEEP_REF.slopeHi ? f.slope - SHEEP_REF.slopeHi : 0); return gauss(d, 1.2); } }
+    { key: 'length', label: '長さ', w: 0.15, score: function (f, r) { return near(lg(f.duration), lg(r[0]), SCALE.duration); } },
+    { key: 'pitch', label: '高さ', w: 0.15, score: function (f, r) { return near(lg(f.f0), lg(r[1]), SCALE.f0); } },
+    { key: 'quaver', label: 'ふるえ', w: 0.25, score: function (f, r) { return 0.6 * near(lg(f.vibrato), lg(r[2]), SCALE.vibrato) + 0.4 * near(lg(f.tremolo), lg(r[3]), SCALE.tremolo); } },
+    { key: 'tone', label: '音色', w: 0.15, score: function (f, r) { return near(lg(f.centroid), lg(r[4]), SCALE.centroid); } },
+    { key: 'sustain', label: '伸び', w: 0.15, score: function (f, r) { return near(f.sustain == null ? 0.6 : f.sustain, r[5], SCALE.sustain); } },
+    { key: 'contour', label: '抑揚', w: 0.15, score: function (f, r) { return near(f.slope, r[6], SCALE.slope); } }
   ];
 
-  function scoreFeatures(f) {
+  function scoreAgainst(f, r) {
     var axes = [], logSum = 0, wSum = 0, i, s, total, minAxis = 100;
     for (i = 0; i < AXES.length; i++) {
-      s = clamp(AXES[i].score(f), 0, 100);
+      s = clamp(AXES[i].score(f, r), 0, 100);
       axes.push({ key: AXES[i].key, label: AXES[i].label, s: Math.round(s), raw: s });
       logSum += AXES[i].w * Math.log(Math.max(s, 0.5) / 100);
       wSum += AXES[i].w;
       if (s < minAxis) { minAxis = s; }
     }
-    total = 100 * Math.exp(logSum / wSum);
-    total = Math.round(total);
+    total = Math.round(100 * Math.exp(logSum / wSum));
     if (total >= 100 && !(minAxis >= 97)) { total = 99; }
     return { axes: axes, total: clamp(total, 0, 100) };
+  }
+  // いちばん近い本物の羊を探して採点する（skip：検証用に自分自身を除く番号）
+  function scoreFeatures(f, skip) {
+    var best = null, i, r;
+    for (i = 0; i < SHEEP_SAMPLES.length; i++) {
+      if (i === skip) { continue; }
+      r = scoreAgainst(f, SHEEP_SAMPLES[i]);
+      if (!best || r.total > best.total) { best = r; best.match = i; }
+    }
+    return best;
   }
 
   // 点数ごとのコメント
@@ -299,6 +331,7 @@
 
   root.SheepAnalyzer = {
     SHEEP_REF: SHEEP_REF,
+    SHEEP_SAMPLES: SHEEP_SAMPLES,
     FFT_N: FFT_N,
     AXES: AXES,
     analyzeFrame: analyzeFrame,

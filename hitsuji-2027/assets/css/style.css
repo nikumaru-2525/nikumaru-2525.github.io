@@ -152,12 +152,9 @@ a { color: inherit; }
    01 TOP
    ===================================================================== */
 .p-top__logo { position: absolute; left: 16.62rem; top: 7.04rem; width: 4.244rem; height: 4.72rem; }
-.p-top__title { position: absolute; left: 0; top: 12rem; width: 37.5rem; height: 11rem; margin: 0; font-weight: 700; pointer-events: none; }
-.p-top__title-deco { position: absolute; left: 0; top: 0; width: 37.5rem; height: 11rem; overflow: visible; }
-.p-top__title-l1, .p-top__title-m, .p-top__title-e { position: absolute; line-height: 1; white-space: nowrap; color: #fff100; -webkit-text-stroke: .05rem #fff100; font-family: "fot-tsukuardgothic-std", "Hiragino Maru Gothic ProN", sans-serif; font-feature-settings: "palt"; }
-.p-top__title-l1 { left: 6.7rem; top: 1.926rem; font-size: 3.22rem; }
-.p-top__title-m { left: 7.4rem; top: 4.681rem; font-size: 5.681rem; }
-.p-top__title-e { left: 19.13rem; top: 5.334rem; font-size: 4.37rem; }
+/* タイトル（アセット_2.svg：261211デザインの位置 x38.86 y141.86 / 297.18×79.19） */
+.p-top__title { position: absolute; left: 3.886rem; top: 14.186rem; width: 29.718rem; margin: 0; }
+.p-top__title img { display: block; width: 100%; height: auto; }
 .p-top__lead {
   left: 0;
   width: 37.5rem;

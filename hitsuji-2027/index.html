@@ -15,7 +15,7 @@
         h = d.documentElement, t = setTimeout(function () { h.className = h.className.replace(/\bwf-loading\b/g, '') + ' wf-inactive'; }, config.scriptTimeout), tk = d.createElement('script'), f = false, s = d.getElementsByTagName('script')[0], a; h.className += ' wf-loading'; tk.src = 'https://use.typekit.net/' + config.kitId + '.js'; tk.async = true; tk.onload = tk.onreadystatechange = function () { a = this.readyState; if (f || a && a != 'complete' && a != 'loaded') return; f = true; clearTimeout(t); try { Typekit.load(config) } catch (e) { } }; s.parentNode.insertBefore(tk, s)
     })(document);
   </script>
-  <link rel="stylesheet" href="assets/css/style.css?v=2612111237">
+  <link rel="stylesheet" href="assets/css/style.css?v=2612111242">
 </head>
 <body>
   <svg class="u-defs" aria-hidden="true" focusable="false">
@@ -33,7 +33,12 @@
         <div class="c-ground c-ground--bottom" aria-hidden="true"></div>
 
         <img class="p-top__logo js-anim" src="assets/img/logo.svg" alt="キュービックデザイン" width="42" height="47">
-        <h1 class="p-top__title js-anim"><img src="assets/img/title.svg" alt="聞かせてアナタのメェ～演技！" width="297" height="79"></h1>
+        <h1 class="p-top__title js-anim" aria-label="聞かせてあなたのメェ～演技！">
+          <svg class="p-top__title-deco" viewBox="0 120 375 110" aria-hidden="true"><rect x="72.5" y="208.2" width="230" height="12.8" fill="#e88121"/><path d="M40.4 174.6L63.6 214.7M334.6 174.6L311.4 214.7" fill="none" stroke="#fff100" stroke-width="3" stroke-linecap="round"/></svg>
+          <span class="p-top__title-l1" aria-hidden="true">聞かせてあなたの</span>
+          <span class="p-top__title-m" aria-hidden="true">メェ~</span>
+          <span class="p-top__title-e" aria-hidden="true">演技！</span>
+        </h1>
         <p class="p-top__lead js-anim">スマホに向かって「メェ～」とひと鳴き！<br>あなたの羊度を判定します！</p>
         <img class="p-top__bubble js-anim" src="assets/img/bubble.svg" alt="今年もよろしくおねがいします！" width="114" height="63">
         <div class="p-top__sheep js-anim"><img src="assets/img/sheep-main.png" alt="" width="211" height="191"></div>
@@ -114,8 +119,8 @@
 
           <div class="p-result__badge js-anim" aria-hidden="true">
             <svg viewBox="64 117 77 67">
-              <g class="p-result__badge-ghost"><circle cx="98.47" cy="151.2" r="31.8"/><path d="M139.94 151.2L120.61 140.03L120.61 162.36Z"/></g>
-              <g fill="#fff100"><circle cx="96.3" cy="149.71" r="31.8"/><path d="M137.77 149.71L118.43 138.55L118.43 160.87Z"/></g>
+              <g class="p-result__badge-ghost"><circle cx="96.71" cy="154.14" r="29.31"/><path d="M134.94 154.14L117.12 143.85L117.12 164.43Z"/></g>
+              <g fill="#fff100"><circle cx="94.71" cy="152.77" r="29.31"/><path d="M132.94 152.77L115.12 142.48L115.12 163.06Z"/></g>
             </svg>
             <span>羊度</span>
           </div>
@@ -173,7 +178,7 @@
   </div>
 
   <script src="assets/js/jquery-2.2.4.min.js"></script>
-  <script src="assets/js/analyzer.js?v=2612111237"></script>
-  <script src="assets/js/main.js?v=2612111237"></script>
+  <script src="assets/js/analyzer.js?v=2612111242"></script>
+  <script src="assets/js/main.js?v=2612111242"></script>
 </body>
 </html>

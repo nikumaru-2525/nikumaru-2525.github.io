@@ -120,10 +120,13 @@
   $('.js-url').on('focus click', function () { this.select(); });
   $('.js-copy').on('click', function () {
     var $b = $(this);
+    // コピー済み（完了）のときは、押すと閉じる
+    if ($b.hasClass('is-done')) { closeModal(); return; }
     copyText(SHARE_URL).then(function (ok) {
-      $b.text(ok ? '完了' : '失敗').toggleClass('is-done', !!ok);
       vibrate(10);
-      setTimeout(function () { $b.text('コピー').removeClass('is-done'); }, 1800);
+      if (ok) { $b.text('完了').addClass('is-done'); return; }
+      $b.text('失敗');
+      setTimeout(function () { $b.text('コピー'); }, 1800);
     });
   });
 
@@ -361,9 +364,7 @@
     drawWave(pts, amp);
     // 羊と録音ボタンを音量に合わせて動かす
     t = (now - wave.t0) / 1000;
-    if (jumpImg) {
-      jumpImg.style.transform = 'translateY(' + (-wave.level * 1.4 - Math.abs(Math.sin(t * 7)) * 0.25 * (0.3 + wave.level)) + 'rem) rotate(' + (-wave.level * 7 + Math.sin(t * 5) * 1.5) + 'deg)';
-    }
+    shakeSheep(wave.level, target, t);
     $pulse[0].style.transform = 'scale(' + (1 + wave.level * 0.22) + ')';
     $pulse[0].style.opacity = String(wave.level * 0.8);
     if (!rec.active && wave.level < 0.01) {
@@ -371,6 +372,16 @@
       wave.ctx.clearRect(0, 0, wave.w, wave.h);
       $pulse[0].style.opacity = '0';
     }
+  }
+
+  // 羊を声に合わせて震わせる：波の振れ幅と同じ値（level）で揺れの大きさを決め、声の強弱（inst）で小刻みに震える
+  function shakeSheep(level, inst, t) {
+    if (!jumpImg) { return; }
+    var j = level * (0.6 + inst * 0.8);
+    var x = (Math.sin(t * 47) + Math.sin(t * 31 + 1.3) * 0.6) * 0.12 * j;
+    var y = -level * 1.4 - Math.abs(Math.sin(t * 23)) * 0.35 * j;
+    var r = -level * 5 + (Math.sin(t * 41 + 0.7) + Math.sin(t * 27) * 0.5) * 2.2 * j;
+    jumpImg.style.transform = 'translate(' + x.toFixed(3) + 'rem,' + y.toFixed(3) + 'rem) rotate(' + r.toFixed(2) + 'deg)';
   }
 
   function resetRec() {
@@ -679,7 +690,7 @@
     var fake = function (v) { return { kind: 'score', result: { total: v, axes: A.AXES.map(function (a, i) { return { label: a.label, s: [92, 78, 64, 85, 100, 71][i] }; }) } }; };
     if (kind === 'rec') { show('rec'); return true; }
     if (kind === 'recording') {
-      show('rec'); setTimeout(function () { $rec.addClass('is-recording'); $recBtn.addClass('is-holding'); sizeWave(); var pts = []; for (var i = 0; i < 140; i++) { pts.push(Math.sin(i / 139 * Math.PI * 2 * 3.2) * 0.8 + Math.sin(i / 139 * Math.PI * 2 * 9.6) * 0.2); } drawWave(pts, wave.h * 0.3); }, 900); return true;
+      show('rec'); setTimeout(function () { $rec.addClass('is-recording'); $recBtn.addClass('is-holding'); sizeWave(); var pts = []; for (var i = 0; i < 140; i++) { pts.push(Math.sin(i / 139 * Math.PI * 2 * 3.2) * 0.8 + Math.sin(i / 139 * Math.PI * 2 * 9.6) * 0.2); } var t0 = performance.now(); (function demoLoop(now) { if (!$rec.hasClass('is-recording')) { return; } var t = (now - t0) / 1000, lv = clamp(0.62 + 0.22 * Math.sin(t * 2.3) + 0.12 * Math.sin(t * 13), 0, 1), p = [], k; for (k = 0; k < 140; k++) { p.push(Math.sin(k / 139 * Math.PI * 2 * 3.2 + t * 3) * 0.8 + Math.sin(k / 139 * Math.PI * 2 * 9.6 - t * 5) * 0.2); } drawWave(p, wave.h * 0.38 * lv); shakeSheep(lv, lv, t); requestAnimationFrame(demoLoop); })(t0); }, 900); return true;
     }
     // 録音画面のお知らせ（声が聞こえない／短すぎ）。確認しやすいよう出したままにする
     if (kind === 'silent' || kind === 'short') { show('rec'); setTimeout(function () { toast(kind === 'silent' ? 'あれ？ 声が聞こえませんでした。<small>ボタンを押したまま「メェ～」と鳴いてください。</small>' : 'ちょっと短すぎます。<small>ボタンを押したまま「メェ～」と伸ばしてください。</small>'); clearTimeout(toastTimer); }, 1200); return true; }

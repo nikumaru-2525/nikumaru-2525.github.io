@@ -15,7 +15,7 @@
         h = d.documentElement, t = setTimeout(function () { h.className = h.className.replace(/\bwf-loading\b/g, '') + ' wf-inactive'; }, config.scriptTimeout), tk = d.createElement('script'), f = false, s = d.getElementsByTagName('script')[0], a; h.className += ' wf-loading'; tk.src = 'https://use.typekit.net/' + config.kitId + '.js'; tk.async = true; tk.onload = tk.onreadystatechange = function () { a = this.readyState; if (f || a && a != 'complete' && a != 'loaded') return; f = true; clearTimeout(t); try { Typekit.load(config) } catch (e) { } }; s.parentNode.insertBefore(tk, s)
     })(document);
   </script>
-  <link rel="stylesheet" href="assets/css/style.css?v=2612111631">
+  <link rel="stylesheet" href="assets/css/style.css?v=2612111641">
 </head>
 <body>
   <svg class="u-defs" aria-hidden="true" focusable="false">
@@ -51,7 +51,7 @@
     <section class="p-screen p-rec" id="rec" data-screen="rec" aria-label="録音">
       <div class="p-screen__canvas">
         <h2 class="p-rec__head js-anim"><span class="p-rec__head-sub">ボタンを押しながら</span>メェ～と鳴き声をあげよう！</h2>
-        <p class="p-rec__tip js-anim"><span class="p-rec__point">POINT</span><span class="p-rec__tiptext" data-text="観念して羞恥心は捨てよう">観念して羞恥心は捨てよう</span></p>
+        <p class="p-rec__tip js-anim"><span class="p-rec__point"><span>POINT</span></span><span class="p-rec__tiptext" data-text="観念して羞恥心は捨てよう">観念して羞恥心は捨てよう</span></p>
 
         <div class="p-rec__band js-anim" aria-hidden="true">
           <div class="p-rec__grid"></div>
@@ -74,7 +74,7 @@
           </span>
         </button>
 
-        <p class="p-rec__escape js-anim"><a href="https://www.cubicdesign.co.jp/" class="c-halo">羊になんかなれないわという方は<span class="c-underline">こちら</span></a></p>
+        <p class="p-rec__escape js-anim"><a href="https://www.cubicdesign.co.jp/" class="c-halo" target="_blank" rel="noopener">羊になんかなれないわという方は<span class="c-underline">こちら</span></a></p>
       </div>
     </section>
 
@@ -173,7 +173,7 @@
   </div>
 
   <script src="assets/js/jquery-2.2.4.min.js"></script>
-  <script src="assets/js/analyzer.js?v=2612111631"></script>
-  <script src="assets/js/main.js?v=2612111631"></script>
+  <script src="assets/js/analyzer.js?v=2612111641"></script>
+  <script src="assets/js/main.js?v=2612111641"></script>
 </body>
 </html>

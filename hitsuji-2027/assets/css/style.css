@@ -228,6 +228,8 @@ a { color: inherit; }
   line-height: 1;
   font-family: "fot-tsukuardgothic-std", sans-serif;
 }
+/* POINTの文字：大文字の上端と下端で切り詰めて、枠の上下中央に置く。字間の分だけ右へ戻して左右中央に */
+.p-rec__point > span { display: block; text-box: trim-both cap alphabetic; margin-right: -.02em; }
 .p-rec__tiptext {
   position: relative;
   margin-left: .79rem;
@@ -298,7 +300,7 @@ a { color: inherit; }
 .p-rec__sheep { position: absolute; z-index: 3; }
 .p-rec__sheep img { width: 100%; height: 100%; }
 .p-rec__sheep--ready { left: 10.8rem; top: 37.5rem; width: 17rem; height: 11.1rem; transform-origin: 50% 100%; }
-.p-rec__sheep--jump { left: 13.3rem; top: 34.95rem; width: 14.4rem; height: 14.65rem; opacity: 0; visibility: hidden; transform-origin: 50% 80%; }
+.p-rec__sheep--jump { left: 11.55rem; top: 34.95rem; width: 14.4rem; height: 14.65rem; opacity: 0; visibility: hidden; transform-origin: 50% 80%; }
 
 /* REC ボタン */
 .c-rec {
@@ -556,7 +558,7 @@ html.is-scroll .p-result.is-active { position: relative; }
 /* ---------- モーダル ---------- */
 .c-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; }
 .c-modal[hidden] { display: none; }
-.c-modal__overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, .4); }
+.c-modal__overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, .55); }
 .c-modal__box {
   position: relative;
   width: 32.2rem;
@@ -626,11 +628,24 @@ html.is-scroll .p-result.is-active { position: relative; }
 
 /* TOP */
 .p-top__logo { --anim: pop; --d: .05s; }
-.p-top__title { --anim: drop; --d: .15s; }
+.p-top__title { --anim: titleIn; --d: .15s; }
+/* タイトル：上から弾んで着地し、そのあとは羊の「メェ～」に合わせて5秒に1回ぽよんと弾む＋ゆっくり浮遊 */
+.p-screen.is-enter .p-top__title { animation-duration: .95s; }
+@keyframes titleIn { 0% { opacity: 0; transform: translateY(-4rem) scale(.85) rotate(-3deg); } 55% { opacity: 1; transform: translateY(.5rem) scale(1.04) rotate(1deg); } 75% { opacity: 1; transform: translateY(-.15rem) scale(.99) rotate(0); } 100% { opacity: 1; transform: none; } }
+.p-top .p-top__title img { transform-origin: 50% 100%; animation: titleBeat 5s ease-in-out 1.7s infinite; }
+@keyframes titleBeat { 0% { transform: translateY(0) scale(1); } 5% { transform: translateY(-.4rem) scale(1.03); } 10% { transform: translateY(0) scale(.99); } 14% { transform: translateY(-.1rem) scale(1.01); } 20% { transform: translateY(0) scale(1); } 60% { transform: translateY(-.25rem) scale(1); } 100% { transform: translateY(0) scale(1); } }
 .p-top__lead { --anim: rise; --d: .35s; }
 .p-top__sheep { --anim: slideL; --d: .45s; }
 .p-top__bubble { --anim: pop; --d: .75s; }
 .c-start { --anim: pop; --d: .6s; }
+/* 判定ボタン：入場のあと、白い輪がときどき外へ広がり、点線の輪がゆっくり回る */
+.p-top .c-start::before { animation: startRipple 5s var(--ease-out) 1.95s infinite; }
+.p-top .c-start__dots { transform-origin: 50% 50%; animation: startSpin 30s linear infinite; }
+@keyframes startRipple { 0% { opacity: .85; transform: scale(1); } 38% { opacity: 0; transform: scale(1.35); } 100% { opacity: 0; transform: scale(1.35); } }
+@keyframes startSpin { to { transform: rotate(360deg); } }
+/* TOPの羊：左下を軸に少し上を向いて「メェ～」と鳴く（5秒に1回） */
+.p-top__sheep img { transform-origin: 0 100%; animation: sheepMeh 5s ease-in-out 1.6s infinite; }
+@keyframes sheepMeh { 0% { transform: rotate(0); } 7% { transform: rotate(-3.5deg); } 10% { transform: rotate(-2.6deg); } 13% { transform: rotate(-3.5deg); } 16% { transform: rotate(-2.6deg); } 19% { transform: rotate(-3.2deg); } 28% { transform: rotate(0); } 100% { transform: rotate(0); } }
 
 /* 待機中のゆるい動き（操作できない羊・吹き出しは、ホバーではなく常時ゆっくり） */
 @keyframes bleat { 0%, 100% { transform: rotate(0); } 12% { transform: rotate(-3deg) translateY(-.2rem); } 24% { transform: rotate(1deg); } 32% { transform: rotate(-1.5deg) translateY(-.1rem); } 44% { transform: rotate(0); } }

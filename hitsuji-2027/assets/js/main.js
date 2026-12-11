@@ -580,10 +580,30 @@
     setTimeout(function () { $c.remove(); }, 2000);
   }
 
+  // 100点のときだけ：画面の一番上から、キラキラの紙吹雪がふわーっと降ってくる
+  function confettiRain() {
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    var col = ['#fff100', '#ff00ff', '#e88121', '#ffffff', '#0081cc', '#ffd24a'], html = '', i, w, h, star, d, dl, maxEnd = 0;
+    for (i = 0; i < 70; i++) {
+      star = i % 5 === 0;                              // 5枚に1枚はキラッと光る星
+      w = star ? 1 + Math.random() * 0.6 : 0.6 + Math.random() * 0.6;
+      h = star ? w : w * (1.4 + Math.random() * 0.8);
+      d = 5 + Math.random() * 3;                       // 落ちる時間（秒）
+      dl = Math.random() * 2.6;                        // 降り始めのずれ
+      if (d + dl > maxEnd) { maxEnd = d + dl; }
+      html += '<i class="c-rain__p' + (star ? ' is-star' : '') + '" style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + w.toFixed(2) + 'rem;height:' + h.toFixed(2) + 'rem;--c:' + col[i % col.length] +
+        ';--d:' + d.toFixed(2) + 's;--dl:' + dl.toFixed(2) + 's;--sw:' + (0.8 + Math.random() * 1.8).toFixed(2) + 'rem;--s:' + (0.9 + Math.random() * 0.9).toFixed(2) + 's;--f:' + (0.6 + Math.random() * 0.9).toFixed(2) + 's">' +
+        '<s><b></b></s></i>';
+    }
+    var $c = $('<div class="c-rain js-rain" aria-hidden="true"></div>').html(html).appendTo('body');
+    resultTimers.push(setTimeout(function () { $c.remove(); }, (maxEnd + 0.5) * 1000));
+  }
+
   var resultTimers = [];
   function renderResult(j, feat) {
     var ng = j.kind !== 'score', head, sub, r, vals, $bars = $('.js-bars');
     resultTimers.forEach(clearTimeout); resultTimers = [];
+    $('.js-rain').remove();
     $result.toggleClass('is-ng', ng).removeClass('is-final');
     buildRadar(!ng);
     if (ng) {
@@ -612,7 +632,7 @@
         }, easeOutCubic, function () {
           $result.addClass('is-final');
           vibrate(r.total >= 90 ? [30, 40, 30] : 18);
-          if (r.total >= 90) { confetti(r.total >= 100); }
+          if (r.total >= 100) { confettiRain(); } else if (r.total >= 90) { confetti(false); }
         });
       }, 800));
       resultTimers.push(setTimeout(function () { animateRadar(vals); }, 1000));
@@ -647,6 +667,7 @@
     // 録音画面のお知らせ（声が聞こえない／短すぎ）。確認しやすいよう出したままにする
     if (kind === 'silent' || kind === 'short') { show('rec'); setTimeout(function () { toast(kind === 'silent' ? 'あれ？ 声が聞こえませんでした。<small>ボタンを押したまま「メェ～」と鳴いてください。</small>' : 'ちょっと短すぎます。<small>ボタンを押したまま「メェ～」と伸ばしてください。</small>'); clearTimeout(toastTimer); }, 1200); return true; }
     if (kind === 'measure') { show('measure'); setRing(75); $('.js-status').text('声の高さを測定中...'); return true; }
+    if (kind === 'rain') { kind = '100'; }
     if (kind === 'result' || kind === '100') { var f = fake(kind === '100' ? 100 : 80); if (kind === '100') { f.result.axes.forEach(function (a) { a.s = 100; }); } renderResult(f, null); show('result', { idleDelay: 2600 }); return true; }
     // 結果を共有するポップアップ（80点の結果の上に開く）
     if (kind === 'share') { renderResult(fake(80), null); show('result', { idleDelay: 2600 }); setTimeout(openShare, 1400); return true; }

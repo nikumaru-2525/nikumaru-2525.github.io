@@ -635,7 +635,7 @@
   $('.js-home').on('click', function () { show('top'); });
 
   // =====================================================================
-  //  確認用（?demo=rec / recording / measure / result / ng / 100）
+  //  確認用（?demo=rec / recording / silent / short / measure / result / share / ng / 100）
   //  マイクを使わずに各画面の見た目を確認できる
   // =====================================================================
   function demo(kind) {
@@ -644,8 +644,12 @@
     if (kind === 'recording') {
       show('rec'); setTimeout(function () { $rec.addClass('is-recording'); $recBtn.addClass('is-holding'); sizeWave(); var pts = []; for (var i = 0; i < 140; i++) { pts.push(Math.sin(i / 139 * Math.PI * 2 * 3.2) * 0.8 + Math.sin(i / 139 * Math.PI * 2 * 9.6) * 0.2); } drawWave(pts, wave.h * 0.3); }, 900); return true;
     }
+    // 録音画面のお知らせ（声が聞こえない／短すぎ）。確認しやすいよう出したままにする
+    if (kind === 'silent' || kind === 'short') { show('rec'); setTimeout(function () { toast(kind === 'silent' ? 'あれ？ 声が聞こえませんでした。<small>ボタンを押したまま「メェ～」と鳴いてください。</small>' : 'ちょっと短すぎます。<small>ボタンを押したまま「メェ～」と伸ばしてください。</small>'); clearTimeout(toastTimer); }, 1200); return true; }
     if (kind === 'measure') { show('measure'); setRing(75); $('.js-status').text('声の高さを測定中...'); return true; }
     if (kind === 'result' || kind === '100') { var f = fake(kind === '100' ? 100 : 80); if (kind === '100') { f.result.axes.forEach(function (a) { a.s = 100; }); } renderResult(f, null); show('result', { idleDelay: 2600 }); return true; }
+    // 結果を共有するポップアップ（80点の結果の上に開く）
+    if (kind === 'share') { renderResult(fake(80), null); show('result', { idleDelay: 2600 }); setTimeout(openShare, 1400); return true; }
     if (kind === 'ng') { renderResult({ kind: 'ng', reason: 'unknown' }, null); show('result', { idleDelay: 2600 }); return true; }
     if (kind === 'dog') { renderResult({ kind: 'ng', reason: 'animal', animal: '犬', heard: 'ワンワン' }, null); show('result', { idleDelay: 2600 }); return true; }
     return false;

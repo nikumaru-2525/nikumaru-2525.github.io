@@ -276,7 +276,9 @@
       if (voicedOK) { return { kind: 'score', result: scoreFeatures(feat) }; }
       return { kind: 'ng', reason: 'unanalyzable', heard: m.heard };
     }
-    // 音声認識で判別できない時は、音の特徴（「エ」の母音らしさ）で判定
+    // 音声認識の文字がない時（iPhoneなど）は、声がはっきり出ていれば採点する（羊らしさは採点で厳しく見る）
+    if (voicedOK && feat.duration >= 0.25 && !m) { return { kind: 'score', result: scoreFeatures(feat) }; }
+    // 羊・動物以外の言葉が聞こえた時は、「エ」の母音らしさがある場合だけ採点する
     if (voicedOK && feat.eLike && feat.duration >= 0.25) { return { kind: 'score', result: scoreFeatures(feat) }; }
     if (m && m.type === 'word') { return { kind: 'ng', reason: 'word', heard: m.heard }; }
     return { kind: 'ng', reason: 'unknown' };

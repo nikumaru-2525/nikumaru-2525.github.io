@@ -17,6 +17,8 @@
   var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var UA = navigator.userAgent;
   var IS_IOS = /iP(hone|ad|od)/.test(UA) || (/Macintosh/.test(UA) && 'ontouchend' in document);
+  // iPhone・iPadは音声認識と録音を同時に使うと録音がほぼ無音になるため、音声認識を使わない（?sr=1 で強制的に使う）
+  if (IS_IOS && new URLSearchParams(location.search).get('sr') !== '1') { SR = null; }
 
   // LINEのアプリ内ブラウザでは、外部ブラウザで開き直す（LINE公式のパラメータ）
   if (/\bLine\//i.test(UA) && params.get('openExternalBrowser') !== '1') {

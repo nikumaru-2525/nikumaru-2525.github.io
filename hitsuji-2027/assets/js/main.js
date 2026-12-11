@@ -580,23 +580,40 @@
     setTimeout(function () { $c.remove(); }, 2000);
   }
 
-  // 100点のときだけ：画面の一番上から、キラキラの紙吹雪がふわーっと降ってくる
+  // 100点のときだけ：数字が「100」になった瞬間、100の中央から紙吹雪がバーンと放射状に飛び散り、重力でひらひら落ちていく
   function confettiRain() {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
-    var col = ['#fff100', '#ff00ff', '#e88121', '#ffffff', '#0081cc', '#ffd24a'], html = '', i, w, h, star, d, dl, maxEnd = 0;
-    for (i = 0; i < 70; i++) {
-      star = i % 5 === 0;                              // 5枚に1枚はキラッと光る星
-      w = star ? 1 + Math.random() * 0.6 : 0.6 + Math.random() * 0.6;
+    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10;
+    var box = $('.js-num')[0].getBoundingClientRect(), ox = box.left + box.width / 2, oy = box.top + box.height / 2;
+    var col = ['#fff100', '#ff00ff', '#e88121', '#ffffff', '#0081cc', '#ffd24a'], html = '', ps = [], i, w, h, star, ang, sp;
+    for (i = 0; i < 90; i++) {
+      star = i % 5 === 0;                                   // 5枚に1枚はキラッと光る星
+      w = star ? 1 + Math.random() * 0.6 : 0.55 + Math.random() * 0.6;
       h = star ? w : w * (1.4 + Math.random() * 0.8);
-      d = 5 + Math.random() * 3;                       // 落ちる時間（秒）
-      dl = Math.random() * 2.6;                        // 降り始めのずれ
-      if (d + dl > maxEnd) { maxEnd = d + dl; }
-      html += '<i class="c-rain__p' + (star ? ' is-star' : '') + '" style="left:' + (Math.random() * 100).toFixed(1) + '%;width:' + w.toFixed(2) + 'rem;height:' + h.toFixed(2) + 'rem;--c:' + col[i % col.length] +
-        ';--d:' + d.toFixed(2) + 's;--dl:' + dl.toFixed(2) + 's;--sw:' + (0.8 + Math.random() * 1.8).toFixed(2) + 'rem;--s:' + (0.9 + Math.random() * 0.9).toFixed(2) + 's;--f:' + (0.6 + Math.random() * 0.9).toFixed(2) + 's">' +
-        '<s><b></b></s></i>';
+      html += '<i class="c-rain__p' + (star ? ' is-star' : '') + '" style="width:' + w.toFixed(2) + 'rem;height:' + h.toFixed(2) + 'rem;margin:' + (-h / 2).toFixed(2) + 'rem 0 0 ' + (-w / 2).toFixed(2) + 'rem;--c:' + col[i % col.length] + ';--f:' + (0.5 + Math.random() * 0.8).toFixed(2) + 's"><b></b></i>';
+      ang = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 2;   // 全方向（やや上向きが多くなるよう速さで調整）
+      sp = (26 + Math.random() * 42) * (0.75 + 0.25 * -Math.sin(ang)) * rem;
+      ps.push({ x: 0, y: 0, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: Math.random() * 360, vr: (Math.random() - 0.5) * 720, sw: Math.random() * Math.PI * 2, sf: 2 + Math.random() * 3, sa: (0.6 + Math.random() * 1.2) * rem });
     }
-    var $c = $('<div class="c-rain js-rain" aria-hidden="true"></div>').html(html).appendTo('body');
-    resultTimers.push(setTimeout(function () { $c.remove(); }, (maxEnd + 0.5) * 1000));
+    var $c = $('<div class="c-rain js-rain" aria-hidden="true"></div>').css({ left: ox, top: oy }).html(html).appendTo('body');
+    var els = $c.children().get(), last = performance.now(), t = 0, LIFE = 6.5, G = 34 * rem, DRAG = 2.6, H = window.innerHeight;
+    (function step(now) {
+      if (!$c[0].parentNode) { return; }
+      var dt = Math.min(0.05, (now - last) / 1000), k, p, alive = 0, op, f;
+      last = now; t += dt;
+      f = Math.exp(-DRAG * dt);
+      for (k = 0; k < ps.length; k++) {
+        p = ps[k];
+        p.vx *= f; p.vy = p.vy * f + G * dt * (p.vy > 9 * rem ? 0.15 : 1);   // 空気抵抗。落ち始めたらゆっくりに
+        p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.vr *= f;
+        var sway = Math.sin(t * p.sf + p.sw) * p.sa * Math.min(1, t / 1.2);  // 落ちながら左右にひらひら
+        if (oy + p.y < H + 40) { alive++; }
+        els[k].style.transform = 'translate3d(' + (p.x + sway).toFixed(1) + 'px,' + p.y.toFixed(1) + 'px,0) rotate(' + p.r.toFixed(0) + 'deg)';
+      }
+      op = t > LIFE - 0.8 ? Math.max(0, (LIFE - t) / 0.8) : 1;
+      if (op < 1) { $c[0].style.opacity = op; }
+      if (t < LIFE && alive) { requestAnimationFrame(step); } else { $c.remove(); }
+    })(last);
   }
 
   var resultTimers = [];

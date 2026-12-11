@@ -29,7 +29,10 @@
     tremLo: 0.63, tremHi: 1.60,
     slopeLo: -1.16, slopeHi: 0.28
   };
-  var E_VOWEL_THRESHOLD = -4; // 「エ」の母音らしさのしきい値（dB）。音声認識が使えない時に使う
+  var E_VOWEL_THRESHOLD = -4; // （旧）「エ」の母音らしさのしきい値（dB）。参考値として残す
+  // 羊以外の声をはじく基準（音声認識が使えない時。iPhoneなど）
+  //   「エ」の響きのフレームが25%未満で、本物の羊との近さも75点未満なら「羊の声ではない」とする
+  var E_FRAC_MIN = 0.25, SHEEP_SCORE_PASS = 75;
   var FFT_N = 2048;
   var FRAME_RATE = 60;
 
@@ -119,6 +122,53 @@
     return { f0: rate / (L + shift), clarity: b };
   }
 
+  // 声の響き（フォルマント）をLPCで求める。第1・第2フォルマントの組み合わせで母音（ア・イ・ウ・エ・オ）がわかる
+  function lpcFormants(buf, sr) {
+    var step = Math.max(1, Math.round(sr / 12000)), fs = sr / step, n = Math.floor(buf.length / step), x = new Float64Array(n), i, j, k, s, prev = 0, v;
+    for (i = 0; i < n; i++) { s = 0; for (j = 0; j < step; j++) { s += buf[i * step + j]; } v = s / step; x[i] = v - 0.97 * prev; prev = v; }
+    for (i = 0; i < n; i++) { x[i] *= 0.54 - 0.46 * Math.cos(2 * Math.PI * i / (n - 1)); }
+    var P = 12, r = new Float64Array(P + 1);
+    for (k = 0; k <= P; k++) { s = 0; for (i = k; i < n; i++) { s += x[i] * x[i - k]; } r[k] = s; }
+    if (r[0] <= 0) { return null; }
+    r[0] *= 1.0001;
+    var a = new Float64Array(P + 1), tmp = new Float64Array(P + 1), e = r[0], kk;
+    a[0] = 1;
+    for (i = 1; i <= P; i++) {
+      s = r[i]; for (j = 1; j < i; j++) { s += a[j] * r[i - j]; }
+      kk = -s / e; tmp.set(a);
+      for (j = 1; j < i; j++) { a[j] = tmp[j] + kk * tmp[i - j]; }
+      a[i] = kk; e *= 1 - kk * kk; if (e <= 0) { return null; }
+    }
+    // Durand-Kerner で多項式 z^P + a1 z^(P-1) + ... + aP の根
+    var re = [], im = [], it, nr, ni, dr, di, qr, qi, pr, pi, tr, ti;
+    for (i = 0; i < P; i++) { re.push(0.9 * Math.cos(2 * Math.PI * i / P + 0.4)); im.push(0.9 * Math.sin(2 * Math.PI * i / P + 0.4)); }
+    for (it = 0; it < 120; it++) {
+      var moved = 0;
+      for (i = 0; i < P; i++) {
+        pr = 1; pi = 0; // Horner
+        for (j = 1; j <= P; j++) { tr = pr * re[i] - pi * im[i] + a[j]; ti = pr * im[i] + pi * re[i]; pr = tr; pi = ti; }
+        dr = 1; di = 0;
+        for (j = 0; j < P; j++) { if (j === i) { continue; } qr = re[i] - re[j]; qi = im[i] - im[j]; tr = dr * qr - di * qi; ti = dr * qi + di * qr; dr = tr; di = ti; }
+        v = dr * dr + di * di; if (v < 1e-30) { continue; }
+        nr = (pr * dr + pi * di) / v; ni = (pi * dr - pr * di) / v;
+        re[i] -= nr; im[i] -= ni; moved += Math.abs(nr) + Math.abs(ni);
+      }
+      if (moved < 1e-9) { break; }
+    }
+    var fm = [];
+    for (i = 0; i < P; i++) {
+      if (im[i] <= 0) { continue; }
+      var f = Math.atan2(im[i], re[i]) * fs / (2 * Math.PI), bw = -Math.log(Math.sqrt(re[i] * re[i] + im[i] * im[i])) * fs / Math.PI;
+      if (f > 180 && f < fs / 2 - 200 && bw < 500) { fm.push(f); }
+    }
+    fm.sort(function (p, q) { return p - q; });
+    return fm.length >= 2 ? { f1: fm[0], f2: fm[1], f3: fm[2] || 0 } : null;
+  }
+
+  // 「エ」の母音らしいフレームか。男女で声の響きの高さが違うため、F2/F1の比と範囲で見る
+  //   エ：F1 中くらい・F2 高い（比 3.0〜5.6）／ア：比が小さい／オ：F2が低い／イ：F1が低く比が大きい
+  function isEVowel(f1, f2) { var r = f2 / f1; return f1 >= 380 && f1 <= 900 && f2 >= 1750 && f2 <= 3100 && r >= 3.0 && r <= 5.6; }
+
   // 1フレーム（2048サンプル）の特徴
   function analyzeFrame(buf, sr) {
     var N = buf.length, s = 0, i, k, f, v;
@@ -132,7 +182,8 @@
       if (f >= 100 && f <= 8000) { num += f * v; den += v; }
       if (f >= 650 && f < 1400) { mid += v; nMid++; } else if (f >= 1600 && f < 2800) { hi += v; nHi++; }
     }
-    return { rms: rms, f0: p.f0, clarity: p.clarity, centroid: den > 0 ? num / den : 0, mid: mid / Math.max(nMid, 1), hi: hi / Math.max(nHi, 1) };
+    var fm = p.f0 > 0 && p.clarity > 0.7 ? lpcFormants(buf, sr) : null;
+    return { rms: rms, f0: p.f0, clarity: p.clarity, centroid: den > 0 ? num / den : 0, mid: mid / Math.max(nMid, 1), hi: hi / Math.max(nHi, 1), f1: fm ? fm.f1 : 0, f2: fm ? fm.f2 : 0 };
   }
 
   // 録音データ全体 → フレーム列（約60fps）
@@ -171,10 +222,13 @@
     n3 = Math.max(1, Math.floor(st.length * 0.3));
     slope = mean(st.slice(-n3)) - mean(st.slice(0, n3));
     eIndex = mean(keep.map(function (f) { return 10 * Math.log((f.hi + 1e-14) / (f.mid + 1e-14)) / Math.LN10; }));
+    // 「エ」の母音らしさ：大きめの声のフレームのうち、エの響きになっている割合
+    var loud = voiced.filter(function (f) { return f.rms >= maxR * 0.3 && f.f1 > 0; });
+    var eFrac = loud.length ? loud.filter(function (f) { return isEVowel(f.f1, f.f2); }).length / loud.length : 0;
     return {
       status: 'ok', duration: duration, f0: 440 * Math.pow(2, median(st) / 12), vibrato: vib, tremolo: trem,
       centroid: median(keep.map(function (f) { return f.centroid; })), voiced: keep.length / seg.length,
-      slope: slope, eIndex: eIndex, eLike: eIndex > E_VOWEL_THRESHOLD, peak: maxR,
+      slope: slope, eIndex: eIndex, eFrac: eFrac, eLike: eFrac >= E_FRAC_MIN, peak: maxR,
       // 伸び：鳴いている間、最大音量の半分以上を保っている割合
       sustain: seg.filter(function (f) { return f.rms >= maxR * 0.5; }).length / seg.length
     };
@@ -312,21 +366,22 @@
   //  返り値 kind: 'silent' | 'short' | 'score' | 'ng'
   // =====================================================================
   function judge(texts, feat) {
-    var voicedOK = feat.status === 'ok', m;
+    var voicedOK = feat.status === 'ok', m, sc;
     if (feat.status === 'silent' && !texts.length) { return { kind: 'silent' }; }
     if (feat.duration < 0.25 && !texts.length) { return { kind: 'short' }; }
     m = texts.length ? matchTexts(texts) : null;
-    if (m && m.type === 'animal') { return { kind: 'ng', reason: 'animal', animal: m.animal.name, heard: m.heard }; }
+    // 羊以外の動物 → 録音画面のお知らせ
+    if (m && m.type === 'animal') { return { kind: 'animal', animal: m.animal.name, heard: m.heard }; }
     if (m && m.type === 'sheep') {
       if (voicedOK) { return { kind: 'score', result: scoreFeatures(feat) }; }
       return { kind: 'ng', reason: 'unanalyzable', heard: m.heard };
     }
-    // 音声認識の文字がない時（iPhoneなど）は、声がはっきり出ていれば採点する（羊らしさは採点で厳しく見る）
-    if (voicedOK && feat.duration >= 0.25 && !m) { return { kind: 'score', result: scoreFeatures(feat) }; }
-    // 羊・動物以外の言葉が聞こえた時は、「エ」の母音らしさがある場合だけ採点する
-    if (voicedOK && feat.eLike && feat.duration >= 0.25) { return { kind: 'score', result: scoreFeatures(feat) }; }
-    if (m && m.type === 'word') { return { kind: 'ng', reason: 'word', heard: m.heard }; }
-    return { kind: 'ng', reason: 'unknown' };
+    if (!voicedOK) { return { kind: 'ng', reason: 'unknown' }; }
+    // 文字が取れない（iPhoneなど）、または羊・動物以外の言葉の時は、声の響きで羊の声かを見る
+    sc = scoreFeatures(feat);
+    if (feat.eFrac >= E_FRAC_MIN || sc.total >= SHEEP_SCORE_PASS) { return { kind: 'score', result: sc }; }
+    if (m && m.type === 'word') { return { kind: 'word', heard: m.heard }; }
+    return { kind: 'notsheep' };
   }
 
   root.SheepAnalyzer = {
@@ -342,6 +397,8 @@
     matchTexts: matchTexts,
     normText: normText,
     judge: judge,
+    lpcFormants: lpcFormants,
+    isEVowel: isEVowel,
     mean: mean
   };
 })(typeof window !== 'undefined' ? window : globalThis);

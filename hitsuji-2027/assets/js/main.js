@@ -409,6 +409,20 @@
     setTimeout(function () { $toast.removeClass('is-hide'); }, 320);
   }
 
+  // 羊以外の声だった時の、録音画面のお知らせ
+  var REJECT = { animal: 1, word: 1, notsheep: 1 };
+  function rejectHtml(j) {
+    if (j.kind === 'animal') { return 'それ、' + esc(j.animal) + 'では？<small>「' + esc(String(j.heard).slice(0, 14)) + '」に聞こえました。</small>'; }
+    if (j.kind === 'word') { return 'それ、人間の言葉では？<small>「' + esc(String(j.heard).slice(0, 14)) + '」に聞こえました。</small>'; }
+    return 'それ、本当に羊？<small>ボタンを押したまま「メェ～」と鳴いてください。</small>';
+  }
+  function toastOnRec(html) {
+    $rec.removeClass('is-recording');
+    rec.busy = false;
+    if (jumpImg) { jumpImg.style.transform = ''; }
+    toast(html);
+  }
+
   function beginRec(e) {
     if (rec.active || rec.busy || current !== 'rec') { return; }
     if (e && e.cancelable) { e.preventDefault(); }
@@ -458,17 +472,23 @@
       stopSpeech(700).then(function (texts) {
         var j = A.judge(texts, feat);
         if (j.kind === 'silent' || j.kind === 'short') {
-          $rec.removeClass('is-recording');
-          rec.busy = false;
-          if (jumpImg) { jumpImg.style.transform = ''; }
-          toast(j.kind === 'silent' ? 'あれ？ 声が聞こえませんでした。<small>ボタンを押したまま「メェ～」と鳴いてください。</small>' : 'ちょっと短すぎます。<small>ボタンを押したまま「メェ～」と伸ばしてください。</small>');
+          toastOnRec(j.kind === 'silent' ? 'あれ？ 声が聞こえませんでした。<small>ボタンを押したまま「メェ～」と鳴いてください。</small>' : 'ちょっと短すぎます。<small>ボタンを押したまま「メェ～」と伸ばしてください。</small>');
           return;
         }
+        if (REJECT[j.kind]) { toastOnRec(rejectHtml(j)); return; }
         goMeasure(Promise.resolve(j), feat);
       });
       return;
     }
-    goMeasure(stopSpeech(1500).then(function (texts) { return A.judge(texts, feat); }), feat, speech);
+    // 音声認識が動いていない（iPhoneなど）時と、録音中に動物の名前がもう聞こえている時は、その場で判定してお知らせを出す
+    var early = (!speech.recog || speech.ended) ? A.judge([], feat) : null;
+    if (!early) {
+      var heardNow = speech.texts.slice(); if (speech.interim) { heardNow.push(speech.interim); }
+      var mm = heardNow.length ? A.matchTexts(heardNow) : null;
+      if (mm && mm.type === 'animal') { abortSpeech(); early = { kind: 'animal', animal: mm.animal.name, heard: mm.heard }; }
+    }
+    if (early && REJECT[early.kind]) { toastOnRec(rejectHtml(early)); return; }
+    goMeasure(early ? Promise.resolve(early) : stopSpeech(1500).then(function (texts) { return A.judge(texts, feat); }), feat, speech);
   }
 
   $recBtn.on('pointerdown', beginRec);
@@ -500,13 +520,21 @@
     $('.p-measure__ring').attr('aria-valuenow', Math.round(p));
   }
   function goMeasure(judgePromise, feat) {
-    var stepIdx = -1, $status = $('.js-status'), outcome = null, animDone = false;
+    var stepIdx = -1, $status = $('.js-status'), outcome = null, animDone = false, cancelled = false;
     setRing(0);
     $status.text(STEPS[0]);
     setTimeout(function () { show('measure', { idleDelay: 700 }); rec.busy = false; resetRec(); }, 260);
-    judgePromise.then(function (j) { outcome = j; maybeFinish(); }, function () { outcome = { kind: 'ng', reason: 'unknown' }; maybeFinish(); });
+    judgePromise.then(function (j) {
+      if (REJECT[j.kind]) {
+        cancelled = true;
+        show('rec');
+        setTimeout(function () { toast(rejectHtml(j)); }, 450);
+        return;
+      }
+      outcome = j; maybeFinish();
+    }, function () { outcome = { kind: 'ng', reason: 'unknown' }; maybeFinish(); });
     function maybeFinish() {
-      if (!outcome || !animDone) { return; }
+      if (cancelled || !outcome || !animDone) { return; }
       setTimeout(function () { renderResult(outcome, feat); show('result', { idleDelay: 2600 }); }, 350);
     }
     setTimeout(function () {
@@ -519,7 +547,7 @@
           void $status[0].offsetWidth;
           $status.addClass('is-swap');
         }
-      }, easeInOut, function () { animDone = true; vibrate(20); maybeFinish(); });
+      }, easeInOut, function () { if (cancelled) { return; } animDone = true; vibrate(20); maybeFinish(); });
     }, 600);
   }
 
@@ -700,7 +728,7 @@
     // 結果を共有するポップアップ（80点の結果の上に開く）
     if (kind === 'share') { renderResult(fake(80), null); show('result', { idleDelay: 2600 }); setTimeout(openShare, 1400); return true; }
     if (kind === 'ng') { renderResult({ kind: 'ng', reason: 'unknown' }, null); show('result', { idleDelay: 2600 }); return true; }
-    if (kind === 'dog') { renderResult({ kind: 'ng', reason: 'animal', animal: '犬', heard: 'ワンワン' }, null); show('result', { idleDelay: 2600 }); return true; }
+    if (kind === 'dog' || kind === 'notsheep') { show('rec'); setTimeout(function () { toast(rejectHtml(kind === 'dog' ? { kind: 'animal', animal: '犬', heard: 'ワンワン' } : { kind: 'notsheep' })); clearTimeout(toastTimer); }, 1200); return true; }
     return false;
   }
 

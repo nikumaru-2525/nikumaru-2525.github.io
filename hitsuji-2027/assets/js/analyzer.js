@@ -9,14 +9,25 @@
   //  羊の参照プロファイル
   //  ?calibrate=1 で本物の羊の録音から作った値に差し替えられる
   // =====================================================================
+  // 2026-12-11 本物の羊の鳴き声（audiostockのサンプル4本・26鳴き）から計測した値
+  //   羊ごとの差が大きい（大人の羊〜子羊）ため、本物の羊の20〜80%の範囲に入っていれば満点、外れた分だけ減点
   var SHEEP_REF = {
-    duration: 0.9,   // 鳴き声の長さ（秒）
-    f0: 200,         // 声の高さ（基本周波数の中央値・Hz）
-    vibrato: 0.5,    // 音程のふるえ（細かい揺れの標準偏差・半音）
-    tremolo: 2.0,    // 音量のふるえ（細かい揺れの標準偏差・dB）
-    centroid: 1200,  // 音色の明るさ（スペクトル重心・Hz）
-    voiced: 0.9,     // 伸び（鳴いている間、声が途切れずに出ている割合）
-    slope: -1.5      // 抑揚（後半30%と前半30%の音程差・半音。マイナス＝語尾が下がる）
+    duration: 0.76,  // 鳴き声の長さ（秒・中央値）
+    f0: 178,         // 声の高さ（中央値・Hz）
+    f0Lo: 169,       // 声の高さの範囲（20%）
+    f0Hi: 351,       // 声の高さの範囲（80%）
+    vibrato: 0.22,   // 音程のふるえ（細かい揺れの標準偏差・半音・中央値）
+    tremolo: 1.0,    // 音量のふるえ（細かい揺れの標準偏差・dB・中央値）
+    centroid: 1336,  // 音色の明るさ（スペクトル重心・Hz・中央値）
+    cenLo: 1029,     // 音色の範囲（20%）
+    cenHi: 2479,     // 音色の範囲（80%）
+    voiced: 0.23,    // 伸び（声が途切れずに出ている割合・10%。これ以上なら満点）
+    slope: -0.54,    // 抑揚（後半30%と前半30%の音程差・半音・中央値）
+    // 本物の羊の20〜80%の範囲（この中なら満点）
+    durLo: 0.53, durHi: 1.23,
+    vibLo: 0.11, vibHi: 0.30,
+    tremLo: 0.63, tremHi: 1.60,
+    slopeLo: -1.16, slopeHi: 0.28
   };
   var E_VOWEL_THRESHOLD = -4; // 「エ」の母音らしさのしきい値（dB）。音声認識が使えない時に使う
   var FFT_N = 2048;
@@ -176,14 +187,16 @@
   function gauss(d, s) { return 100 * Math.exp(-0.5 * (d / s) * (d / s)); }
   function ratioScore(v, ref, sLow, sHigh) { var r = Math.log(Math.max(v, 1e-3) / ref); return gauss(r, r < 0 ? sLow : sHigh); }
   function log2(v) { return Math.log(v) / Math.LN2; }
+  // 範囲[lo, hi]からどれだけ外れているか（オクターブ単位）。範囲内なら0
+  function bandDist(v, lo, hi) { v = Math.max(v, 1e-3); return v < lo ? log2(lo / v) : (v > hi ? log2(v / hi) : 0); }
 
   var AXES = [
-    { key: 'length', label: '長さ', w: 0.15, score: function (f) { return ratioScore(f.duration, SHEEP_REF.duration, 0.30, 0.38); } },
-    { key: 'pitch', label: '高さ', w: 0.15, score: function (f) { return gauss(12 * log2(f.f0 / SHEEP_REF.f0), 3.5); } },
-    { key: 'quaver', label: 'ふるえ', w: 0.25, score: function (f) { return 0.6 * ratioScore(f.vibrato, SHEEP_REF.vibrato, 0.42, 0.55) + 0.4 * ratioScore(f.tremolo, SHEEP_REF.tremolo, 0.42, 0.55); } },
-    { key: 'tone', label: '音色', w: 0.15, score: function (f) { return gauss(log2(f.centroid / SHEEP_REF.centroid), 0.45); } },
+    { key: 'length', label: '長さ', w: 0.15, score: function (f) { return gauss(bandDist(f.duration, SHEEP_REF.durLo, SHEEP_REF.durHi), 0.45); } },
+    { key: 'pitch', label: '高さ', w: 0.15, score: function (f) { return gauss(12 * bandDist(f.f0, SHEEP_REF.f0Lo || SHEEP_REF.f0, SHEEP_REF.f0Hi || SHEEP_REF.f0), 2.5); } },
+    { key: 'quaver', label: 'ふるえ', w: 0.25, score: function (f) { return 0.6 * gauss(bandDist(f.vibrato, SHEEP_REF.vibLo, SHEEP_REF.vibHi), 0.6) + 0.4 * gauss(bandDist(f.tremolo, SHEEP_REF.tremLo, SHEEP_REF.tremHi), 0.6); } },
+    { key: 'tone', label: '音色', w: 0.15, score: function (f) { return gauss(bandDist(f.centroid, SHEEP_REF.cenLo || SHEEP_REF.centroid, SHEEP_REF.cenHi || SHEEP_REF.centroid), 0.45); } },
     { key: 'sustain', label: '伸び', w: 0.15, score: function (f) { return f.voiced >= SHEEP_REF.voiced ? 100 : gauss(SHEEP_REF.voiced - f.voiced, 0.12); } },
-    { key: 'contour', label: '抑揚', w: 0.15, score: function (f) { return gauss(f.slope - SHEEP_REF.slope, 1.6); } }
+    { key: 'contour', label: '抑揚', w: 0.15, score: function (f) { var d = f.slope < SHEEP_REF.slopeLo ? SHEEP_REF.slopeLo - f.slope : (f.slope > SHEEP_REF.slopeHi ? f.slope - SHEEP_REF.slopeHi : 0); return gauss(d, 1.2); } }
   ];
 
   function scoreFeatures(f) {

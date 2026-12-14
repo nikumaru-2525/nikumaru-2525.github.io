@@ -556,6 +556,7 @@
     var REVEAL = 1.5; // 画面高に対する比率
     var HOLD = .45;   // 読了後に固定しておく距離（マウスホイール3回ほど）
     var INTRO = .6;   // 固定後、見出し（Message）だけを見せておく距離（画面高に対する比率）
+    var SP_HOLD = .5; // SP：本文が出てから、キャッチを動かさずに止めておく距離（画面高に対する比率）
     var pin = sec.querySelector('.p-message__pin');
     var layer = sec.querySelector('.p-message__layer');
     var body = sec.querySelector('.p-message__body');
@@ -564,7 +565,7 @@
     var prof = sec.querySelector('.p-message__profile');
     var img = sec.querySelector('.p-message__photo img');
     var win = sec.querySelector('.p-message__win') || pin;
-    var shift = 0, mh = 0, lastW = 0, reveal = 0, hold = 0, intro = 0, over = 0, textH = 0, textTop = 0, winH = 0, soft = 0, pc = false, ticking = false;
+    var shift = 0, mh = 0, lastW = 0, reveal = 0, hold = 0, intro = 0, start = 0, over = 0, textH = 0, textTop = 0, winH = 0, soft = 0, pc = false, ticking = false;
     var mover = layer;
 
     function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 10; }
@@ -579,7 +580,8 @@
       reveal = mh * REVEAL;
       hold = mh * HOLD;
       intro = reduced ? 0 : mh * INTRO;
-      sec.style.height = (mh + intro + reveal + hold) + 'px';
+      start = (reduced || pc) ? 0 : mh * SP_HOLD;
+      sec.style.height = (mh + intro + start + reveal + hold) + 'px';
       body.style.transform = layer.style.transform = '';
       mover = pc ? body : layer;
       textH = text.offsetHeight;
@@ -610,7 +612,7 @@
     function update() {
       ticking = false;
       var top0 = sec.getBoundingClientRect().top;
-      if (top0 > mh * 1.2 || top0 < -(intro + reveal + hold + mh)) { return; }
+      if (top0 > mh * 1.2 || top0 < -(intro + start + reveal + hold + mh)) { return; }
       // 見出しを見せる区間（intro）のぶん、本文の進み具合を後ろへずらす
       var top = top0 + intro;
       // 見出し：写真が画面に入ってきたら出し、固定後 intro ぶんスクロールしたら消す（そこから本文）
@@ -619,7 +621,8 @@
       var pinned = top <= 1;
       var tm = reduced ? 1 : clamp(-top / reveal);
       // 固定中だけ本文を押し上げる（画面に収まらない分）
-      var tt = reduced ? 1 : clamp(-top / reveal);
+      // SP は本文が出てからしばらく（start）キャッチと本文を止めておき、そのあと押し上げる
+      var tt = reduced ? 1 : clamp((-top - start) / reveal);
       // PC：時間で上から順に表示／SP：下半分の窓に入ってきた行から表示（流れる位置に合わせる）
       var f = pc ? -soft * .5 + tm * (textH + soft * .5) : over * tt + winH * .82 - textTop - soft * .4;
       // SP も固定されるまでは本文を出さず、固定後に画面の3割ぶんのスクロールでふわっと出す
@@ -628,7 +631,7 @@
       var my = shift - over * tt;
       mover.style.transform = my ? 'translate3d(0,' + my.toFixed(1) + 'px,0)' : '';
       if (!reduced) {
-        var tz = clamp((mh - top0) / (mh + intro + reveal + hold));
+        var tz = clamp((mh - top0) / (mh + intro + start + reveal + hold));
         img.style.transform = 'scale(' + (1.1 - .1 * tz).toFixed(4) + ')';
       }
       ttl.classList.toggle('is-visible', reduced || pinned);

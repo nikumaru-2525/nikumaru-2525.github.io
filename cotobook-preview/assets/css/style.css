@@ -3254,12 +3254,6 @@ html body .p-hero__slide img { object-position: 50% 50% !important; transform: s
 .p-svch.p-svch::after { content: none; }
 .p-svch > .c-grain { display: none; }
 
-/* トップ：代表メッセージの前に見出し（Message／メッセージ）を入れる */
-.p-message-head { padding: 11.3rem 0 4.2rem; }
-#message#message { margin-top: 0; }
-@media (min-width: 1024px) {
-  .p-message-head { padding: 19.5rem 0 5.2rem; }
-}
 
 /* SP：代表メッセージのキャッチを、読みにくい途中の状態が短くなるよう素早く表示する */
 @media (max-width: 1023px) {
@@ -3282,4 +3276,21 @@ html body .p-hero__slide img { object-position: 50% 50% !important; transform: s
 /* SP：ご提案のラベルを白ベタ・黒文字に（school / juku） */
 @media (max-width: 1023px) {
   .c-q .c-q__inner .c-q__label { background: #fff; color: #000; border-color: #fff; }
+}
+
+/* トップ：代表メッセージ。固定されたら、まず写真の上に見出し（Message／代表メッセージ）を出し、
+   スクロールで見出しが消えてから本文が出る。英字は他の見出しと同じく差の絶対値で写真に重ねる */
+.p-message__intro { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.p-message__intro .c-sec-ttl .c-wm { color: #fff; mix-blend-mode: difference; }
+.p-message__intro .c-wm, .p-message__intro .c-sec-ttl__label { opacity: 0; transform: translateY(1.5rem); transition: opacity .8s var(--ease), transform 1s var(--ease); }
+.p-message__intro .c-sec-ttl__label { transition-delay: .15s; }
+.p-message.is-intro .p-message__intro .c-wm, .p-message.is-intro .p-message__intro .c-sec-ttl__label { opacity: 1; transform: none; }
+.p-message.is-intro .p-message__intro .c-sec-ttl__label { transition-delay: .3s; }
+@media (max-width: 1023px) {
+  /* SP は写真が画面の上側（66%）なので、その中央に置く */
+  .p-message__intro { bottom: 34%; }
+}
+@media (min-width: 1024px) {
+  /* デザイン（1728px）の位置に合わせる：英字だけ少し下げて日本語との間を詰める */
+  .p-message__intro .c-wm { translate: 0 .9rem; }
 }

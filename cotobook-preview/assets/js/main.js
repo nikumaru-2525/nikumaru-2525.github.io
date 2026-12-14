@@ -555,6 +555,7 @@
     if (!sec) { return; }
     var REVEAL = 1.5; // 画面高に対する比率
     var HOLD = .45;   // 読了後に固定しておく距離（マウスホイール3回ほど）
+    var INTRO = .6;   // 固定後、見出し（Message）だけを見せておく距離（画面高に対する比率）
     var pin = sec.querySelector('.p-message__pin');
     var layer = sec.querySelector('.p-message__layer');
     var body = sec.querySelector('.p-message__body');
@@ -563,7 +564,7 @@
     var prof = sec.querySelector('.p-message__profile');
     var img = sec.querySelector('.p-message__photo img');
     var win = sec.querySelector('.p-message__win') || pin;
-    var shift = 0, mh = 0, lastW = 0, reveal = 0, hold = 0, over = 0, textH = 0, textTop = 0, winH = 0, soft = 0, pc = false, ticking = false;
+    var shift = 0, mh = 0, lastW = 0, reveal = 0, hold = 0, intro = 0, over = 0, textH = 0, textTop = 0, winH = 0, soft = 0, pc = false, ticking = false;
     var mover = layer;
 
     function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 10; }
@@ -577,7 +578,8 @@
       sec.style.setProperty('--mh', mh + 'px');
       reveal = mh * REVEAL;
       hold = mh * HOLD;
-      sec.style.height = (mh + reveal + hold) + 'px';
+      intro = reduced ? 0 : mh * INTRO;
+      sec.style.height = (mh + intro + reveal + hold) + 'px';
       body.style.transform = layer.style.transform = '';
       mover = pc ? body : layer;
       textH = text.offsetHeight;
@@ -607,8 +609,12 @@
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
     function update() {
       ticking = false;
-      var top = sec.getBoundingClientRect().top;
-      if (top > mh * 1.2 || top < -(reveal + hold + mh)) { return; }
+      var top0 = sec.getBoundingClientRect().top;
+      if (top0 > mh * 1.2 || top0 < -(intro + reveal + hold + mh)) { return; }
+      // 見出しを見せる区間（intro）のぶん、本文の進み具合を後ろへずらす
+      var top = top0 + intro;
+      // 見出し：写真が画面に入ってきたら出し、固定後 intro ぶんスクロールしたら消す（そこから本文）
+      sec.classList.toggle('is-intro', !reduced && top0 < mh * .5 && top > 1);
       // 見出しと本文は、画面に固定されてから（セクションの上端が画面の上端に着いてから）現れる
       var pinned = top <= 1;
       var tm = reduced ? 1 : clamp(-top / reveal);
@@ -622,7 +628,7 @@
       var my = shift - over * tt;
       mover.style.transform = my ? 'translate3d(0,' + my.toFixed(1) + 'px,0)' : '';
       if (!reduced) {
-        var tz = clamp((mh - top) / (mh + reveal + hold));
+        var tz = clamp((mh - top0) / (mh + intro + reveal + hold));
         img.style.transform = 'scale(' + (1.1 - .1 * tz).toFixed(4) + ')';
       }
       ttl.classList.toggle('is-visible', reduced || pinned);

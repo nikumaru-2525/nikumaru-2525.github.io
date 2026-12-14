@@ -3297,3 +3297,6 @@ html body .p-hero__slide img { object-position: 50% 50% !important; transform: s
 
 /* ヘッダーのロゴ：カナ（コトブック）も英字ロゴと同じ金色に */
 .l-header__logo .l-header__logo-ja { color: #ceaf63; }
+
+/* 個人情報の取り扱い：中のスクロールが最後まで行ったら、ページ全体のスクロールに引き継ぐ */
+.p-privacy .p-privacy__box { overscroll-behavior: auto; }

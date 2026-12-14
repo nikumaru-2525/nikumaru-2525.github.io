@@ -3294,3 +3294,6 @@ html body .p-hero__slide img { object-position: 50% 50% !important; transform: s
   /* デザイン（1728px）の位置に合わせる：英字だけ少し下げて日本語との間を詰める */
   .p-message__intro .c-wm { translate: 0 .9rem; }
 }
+
+/* ヘッダーのロゴ：カナ（コトブック）も英字ロゴと同じ金色に */
+.l-header__logo .l-header__logo-ja { color: #ceaf63; }

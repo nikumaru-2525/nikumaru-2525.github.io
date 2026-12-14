@@ -3278,3 +3278,8 @@ html body .p-hero__slide img { object-position: 50% 50% !important; transform: s
 @media (max-width: 1023px) {
   .c-q .c-q__inner .c-q__label { width: 100%; justify-content: center; text-align: center; }
 }
+
+/* SP：ご提案のラベルを白ベタ・黒文字に（school / juku） */
+@media (max-width: 1023px) {
+  .c-q .c-q__inner .c-q__label { background: #fff; color: #000; border-color: #fff; }
+}

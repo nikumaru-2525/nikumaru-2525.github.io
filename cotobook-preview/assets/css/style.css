@@ -3153,3 +3153,128 @@ html body .p-hero__slide img { object-position: 50% 50% !important; transform: s
 @media (min-width: 1024px) {
   .page-recruit .p-rec-job__head { padding-left: 5rem; }
 }
+/* 会社概要（SP）：表の一番上の罫線も金ではなく、他の罫線と同じ色に（PCと同じ） */
+@media (max-width: 1023px) {
+  #company#company .p-company__table { border-top-color: rgba(255, 255, 255, .18); }
+}
+/* 会社概要：項目名（社名など）の左に、罫線から文字までの上下の空きと同じ空きを入れる（PC 28px／SP 約22.6px） */
+#company#company .p-company__table th { padding-left: 2.35rem !important; }
+@media (max-width: 1023px) {
+  #company#company .p-company__table tr { grid-template-columns: 12.75rem 1fr; column-gap: 2.35rem; }
+  #company#company .p-company__table th { white-space: nowrap; }
+}
+@media (min-width: 1024px) {
+  #company#company .p-company__table th { padding-left: 2.8rem !important; }
+}
+/* ==========================================================================
+   採用情報のFV（12/10改訂）：学校法人・学習塾と同じ形（ラベル＋金の見出し＋リード）
+   PCはデザインどおり学校法人より44px下から。SPはラベルなし（デザインどおり）
+   ========================================================================== */
+.p-svch--rec { padding-top: 22.62rem; }
+.p-svch--rec .p-svch__label { display: none; }
+.p-svch--rec .p-svch__catch { margin-top: 0; }
+.p-svch--rec .p-svch__catch .c-svgtxt { height: 2.704rem; }
+.p-svch--rec .p-svch__catch br + .c-svgtxt { margin-top: 1.456rem; }
+.p-svch--rec .p-svch__lead { --fs: 1.456rem; --lh: 2.912rem; --mt: 4.16rem; text-align: left; }
+@media (min-width: 1024px) {
+  .p-svch--rec { height: 93rem; padding: 22.8rem 0 0 15rem; }
+  .p-svch--rec .p-svch__label { display: block; }
+  .p-svch--rec .p-svch__catch { margin-top: 6rem; }
+  .p-svch--rec .p-svch__catch .c-svgtxt { height: 6rem; }
+  .p-svch--rec .p-svch__catch br + .c-svgtxt { margin-top: 2.98rem; }
+  .p-svch--rec .p-svch__lead { --fs: 2.2rem; --lh: 4.4rem; --mt: 6rem; }
+}
+/* FV写真の黒の重ねは、PC・SPとも同じ（黒80%） */
+.p-hero::after, .p-svch::after { background: rgba(0, 0, 0, .8) !important; }
+/* SP：「人材から支える／6つの教育領域」の見出しバランス（1行目を小さく、2行目を大きく） */
+@media (max-width: 1023px) {
+  .p-domain__ttl { font-size: 1.893rem; line-height: 1.6; }
+  .p-domain__ttl-l { display: block; font-size: 1.731em; line-height: 1.2; text-box: none; }
+  .p-domain__ttl-l * { text-box: none; }
+  .p-domain__ttl em i { font-size: 1.88em; }
+  .p-domain__ttl-l { margin-top: -1.55rem; }
+  .p-domain .p-domain__grid { margin-top: 3.034rem; }
+}
+/* SP：「教育業界の人材課題を、4つの方法で解決します。」の見出しは中央揃え */
+@media (max-width: 1023px) {
+  .p-service-head__ttl { text-align: center; }
+}
+/* サービス02・03の白い箱（SP）：下の空きを左右の空き（約23.5px）と同じに */
+@media (max-width: 1023px) {
+  #service02#service02 .p-media, #service03#service03 .p-media { padding-bottom: 2.459rem !important; }
+}
+/* 金の帯（教育転職.comを中心に〜）の文字が下がって見えるので、上下の空きをそろえる */
+@media (max-width: 1023px) {
+  #service02#service02 .p-detail__banner { padding-top: 2.099rem; padding-bottom: 2.003rem; }
+}
+/* アクセスの地図（SP）：四隅の角丸をなくす（PCは元から角丸なし） */
+@media (max-width: 1023px) {
+  .p-access__map { border-radius: 0; }
+}
+/* 会社概要（SP）：項目名の左の空きを半分に（内容の位置はそのまま） */
+@media (max-width: 1023px) {
+  #company#company .p-company__table th { padding-left: 1.175rem !important; }
+}
+/* 会社概要（PC）：項目名の左の空きを半分に（28px→14px。内容の位置はそのまま） */
+@media (min-width: 1024px) {
+  #company#company .p-company__table th { padding-left: 1.4rem !important; }
+}
+
+/* PC：ご提案の枠をボックスエリアの高さに合わせる（school / juku） */
+@media (min-width: 1024px) {
+  .c-q .c-q__inner .c-q__label { height: auto; align-self: stretch; }
+}
+
+/* フォーム入力欄：文字の上下が切れないよう、文字のトリミングを外す（PC・スマホ共通） */
+#js-form input, #js-form textarea, #js-form select { text-box: none; }
+
+/* SP：個人情報の取り扱いの本文を均等配置（最終行左揃え） */
+@media (max-width: 1023px) {
+  .p-privacy .p-privacy__lead, .p-privacy .p-privacy__text, .p-privacy .p-privacy__list li { text-align: justify; text-align-last: left; }
+}
+
+/* SP：個人情報ボックスの上下の見た目の空きを左右（2.4rem）にそろえる */
+@media (max-width: 1023px) {
+  .p-privacy .p-privacy__box { padding-top: 2.104rem; padding-bottom: 2.125rem; }
+}
+
+/* 下層ページ（学校法人・学習塾・採用）のFVをトップと同じく画面いっぱいの高さにする */
+.p-svch, .p-svch.p-svch--rec { height: 100vh; height: 100svh; min-height: 64rem; }
+@media (min-width: 1024px) {
+  .p-svch, .p-svch.p-svch--rec { height: 100vh; height: 100svh; min-height: 82rem; }
+}
+
+/* SP：トップFVのキャッチ（教育を変える人を…）の上の空きを2倍にする */
+@media (max-width: 1023px) {
+  #js-hero#js-hero .p-hero__catch { margin-top: 4.8rem; }
+}
+
+/* 下層ページ（学校法人・学習塾・採用）のFVは写真なし：写真の上の黒の重ね・ノイズも外し、他のセクションと同じ背景にする */
+.p-svch.p-svch { background: transparent; }
+.p-svch.p-svch::after { content: none; }
+.p-svch > .c-grain { display: none; }
+
+/* トップ：代表メッセージの前に見出し（Message／メッセージ）を入れる */
+.p-message-head { padding: 11.3rem 0 4.2rem; }
+#message#message { margin-top: 0; }
+@media (min-width: 1024px) {
+  .p-message-head { padding: 19.5rem 0 5.2rem; }
+}
+
+/* SP：代表メッセージのキャッチを、読みにくい途中の状態が短くなるよう素早く表示する */
+@media (max-width: 1023px) {
+  .p-message__ttl .c-mark::before { transition-duration: .5s; }
+  .p-message__ttl .c-mark .c-svgtxt { transition: opacity .15s .4s; }
+  .p-message__ttl.is-visible .c-mark:nth-child(3)::before { transition-delay: .15s; }
+  .p-message__ttl.is-visible .c-mark:nth-child(3) .c-svgtxt { transition-delay: .55s; }
+}
+
+/* SP：採用FVのリード文は改行せず均等配置（最終行左揃え） */
+@media (max-width: 1023px) {
+  .p-svch--rec .p-svch__lead { text-align: justify; text-align-last: left; }
+}
+
+/* SP：ご提案のラベルを横いっぱいにし、文字は中央揃え（school / juku） */
+@media (max-width: 1023px) {
+  .c-q .c-q__inner .c-q__label { width: 100%; justify-content: center; text-align: center; }
+}

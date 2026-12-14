@@ -563,7 +563,7 @@
     var prof = sec.querySelector('.p-message__profile');
     var img = sec.querySelector('.p-message__photo img');
     var win = sec.querySelector('.p-message__win') || pin;
-    var mh = 0, lastW = 0, reveal = 0, hold = 0, over = 0, textH = 0, textTop = 0, winH = 0, soft = 0, pc = false, ticking = false;
+    var shift = 0, mh = 0, lastW = 0, reveal = 0, hold = 0, over = 0, textH = 0, textTop = 0, winH = 0, soft = 0, pc = false, ticking = false;
     var mover = layer;
 
     function rem() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 10; }
@@ -587,6 +587,21 @@
       var bottom = pc ? body.offsetTop + body.offsetHeight + rem() * 7 : layer.offsetHeight + rem() * 6;
       // SP は本文を画面下半分の窓（.p-message__win）の中だけで動かす
       over = Math.max(0, bottom - (pc ? mh : win.clientHeight));
+      // PC：読み終わったとき、本文の最終行の下端（仮想ボディ）をプロフィールの黒い箱の下端にぴったり合わせる
+      if (pc && prof) {
+        var lastP = text.lastElementChild || text;
+        var rg = document.createRange();
+        rg.selectNodeContents(lastP);
+        var rs = rg.getClientRects();
+        if (rs.length) {
+          var fs = parseFloat(getComputedStyle(lastP).fontSize) || 16;
+          var emBottom = rs[rs.length - 1].bottom - fs * .166;
+          over = emBottom - prof.getBoundingClientRect().bottom;
+        }
+      }
+      // 画面が縦に長く、本文が最初から箱の下端より上で終わるときは、動かさずにその分だけ下げて置く
+      shift = 0;
+      if (over < 0) { shift = -over; over = 0; }
       update();
     }
     function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
@@ -604,7 +619,8 @@
       // SP も固定されるまでは本文を出さず、固定後に画面の3割ぶんのスクロールでふわっと出す
       if (!pc && !reduced) { f = -soft * .5 + clamp(-top / (mh * .3)) * (f + soft * .5); }
       text.style.setProperty('--f', f.toFixed(1));
-      mover.style.transform = over ? 'translate3d(0,' + (-over * tt).toFixed(1) + 'px,0)' : '';
+      var my = shift - over * tt;
+      mover.style.transform = my ? 'translate3d(0,' + my.toFixed(1) + 'px,0)' : '';
       if (!reduced) {
         var tz = clamp((mh - top) / (mh + reveal + hold));
         img.style.transform = 'scale(' + (1.1 - .1 * tz).toFixed(4) + ')';

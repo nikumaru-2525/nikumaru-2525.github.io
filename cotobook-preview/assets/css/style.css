@@ -3300,3 +3300,8 @@ html body .p-hero__slide img { object-position: 50% 50% !important; transform: s
 
 /* 個人情報の取り扱い：中のスクロールが最後まで行ったら、ページ全体のスクロールに引き継ぐ */
 .p-privacy .p-privacy__box { overscroll-behavior: auto; }
+
+/* SP：採用ページ「3つの魅力」の1枚目・3枚目の写真を、2枚目の右の空き（2.08rem）と同じだけ左から空ける */
+@media (max-width: 1023px) {
+  .p-rec-point--1 .p-rec-point__photo, .p-rec-point--3 .p-rec-point__photo { margin-left: 2.08rem; }
+}

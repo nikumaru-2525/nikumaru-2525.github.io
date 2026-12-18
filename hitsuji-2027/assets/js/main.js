@@ -92,6 +92,7 @@
     $('.js-modal-title').text(current === 'result' ? '結果を共有する' : '診断を共有する');
     $('.js-url').val(SHARE_URL);
     $('.js-copy').text('コピー').removeClass('is-done');
+    prepareShareImage();
     openModal();
   }
   function showMessage(title, html) {
@@ -114,6 +115,141 @@
     }
     return Promise.resolve(fallback());
   }
+  // ---- 結果を画像にする（外部サービスは使わず、ブラウザのcanvasで描く。1080×1350px）----
+  var shareData = null, shareImg = { file: null, url: '', busy: false };
+  var SHARE_IMG_W = 375, SHARE_IMG_H = 468.75, SHARE_IMG_SCALE = 1080 / 375;
+  function loadImg(src) {
+    return new Promise(function (resolve, reject) { var im = new Image(); im.onload = function () { resolve(im); }; im.onerror = reject; im.src = src; });
+  }
+  function fontOf(px, weight) {
+    var fam = getComputedStyle(document.body).fontFamily;
+    return (weight || 700) + ' ' + px + 'px ' + fam;
+  }
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.arcTo(x + w, y, x + w, y + r, r); ctx.lineTo(x + w, y + h - r);
+    ctx.arcTo(x + w, y + h, x + w - r, y + h, r); ctx.lineTo(x + r, y + h); ctx.arcTo(x, y + h, x, y + h - r, r); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r); ctx.closePath();
+  }
+  function drawDots(ctx, w, h) {
+    var x, y;
+    ctx.fillStyle = '#fff799'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#fbc771';
+    for (y = 0; y < h; y += 7.2) { for (x = 0; x < w; x += 7.2) { ctx.beginPath(); ctx.arc(x + 1.8, y + 1.8, .7, 0, Math.PI * 2); ctx.arc(x + 5.4, y + 5.4, .7, 0, Math.PI * 2); ctx.fill(); } }
+  }
+  function buildShareImage(d) {
+    var dir = 'assets/img/';
+    return Promise.all([
+      loadImg(dir + 'grain.png'), loadImg(dir + 'sheep-cry.png'), loadImg(dir + 'title.svg'),
+      document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()
+    ]).then(function (im) {
+      var W = SHARE_IMG_W, H = SHARE_IMG_H, S = SHARE_IMG_SCALE, cv = document.createElement('canvas'), ctx = cv.getContext('2d'), g, x, y, i;
+      cv.width = Math.round(W * S); cv.height = Math.round(H * S);
+      ctx.scale(S, S);
+      // 空（青のグラデーション＋粒子）
+      g = ctx.createLinearGradient(0, 37, 0, H); g.addColorStop(0, '#3480e7'); g.addColorStop(1, '#38bfe9');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (y = 0; y < H; y += 128) { for (x = 0; x < W; x += 128) { ctx.drawImage(im[0], x, y, 128, 128); } }
+      // 上のアーチ（右側のマゼンタの版ズレ → 黄色のドット）
+      ctx.fillStyle = '#ff00ff';
+      ctx.beginPath(); ctx.moveTo(375, 96.44); ctx.lineTo(375, 91.17); ctx.bezierCurveTo(329.2, 58.37, 262.18, 37.68, 187.5, 37.68); ctx.bezierCurveTo(187.5, 37.68, 299.19, 35.66, 375, 96.44); ctx.closePath(); ctx.fill();
+      ctx.save();
+      ctx.beginPath(); ctx.moveTo(375, 90.66); ctx.lineTo(375, 0); ctx.lineTo(0, 0); ctx.lineTo(0, 90.66); ctx.bezierCurveTo(45.8, 57.86, 112.82, 37.17, 187.5, 37.17); ctx.bezierCurveTo(262.18, 37.17, 329.2, 57.86, 375, 90.66); ctx.closePath(); ctx.clip();
+      drawDots(ctx, W, 100);
+      ctx.restore();
+      // 「あなたの羊度は？」（弧に沿って1文字ずつ）
+      ctx.fillStyle = '#fff'; ctx.font = fontOf(24.42); ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+      CATCH.forEach(function (c) { ctx.save(); ctx.translate(c[1], c[2]); ctx.rotate(Math.atan2(c[4], c[3])); ctx.fillText(c[0], 0, -21.49); ctx.restore(); });
+      // 羊度の吹き出し
+      ctx.globalAlpha = .7; ctx.fillStyle = '#ff00ff';
+      ctx.beginPath(); ctx.arc(96.71, 154.14, 29.31, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(134.94, 154.14); ctx.lineTo(117.12, 143.85); ctx.lineTo(117.12, 164.43); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = '#fff100';
+      ctx.beginPath(); ctx.arc(94.71, 152.77, 29.31, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(132.94, 152.77); ctx.lineTo(115.12, 142.48); ctx.lineTo(115.12, 163.06); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#0081cc'; ctx.font = fontOf(16.18); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('羊度', 93.4, 153);
+      // 点数（黄色＋マゼンタの版ズレ）
+      var num = String(d.total), fN = fontOf(75.25), fP = fontOf(37.62), wN, wP, x0, base = 180;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.font = fN; wN = ctx.measureText(num).width; ctx.font = fP; wP = ctx.measureText('%').width;
+      // 吹き出しの先端（x139）から鳴く羊の手前（x274）に収まらない時（100%など）は、文字を小さくする
+      var fit = Math.min(1, 135 / (wN + wP + .7));
+      if (fit < 1) { fN = fontOf(75.25 * fit); fP = fontOf(37.62 * fit); wN *= fit; wP *= fit; }
+      x0 = Math.max(139, 91.5 + (215 - wN - wP - .7) / 2);
+      [['rgba(255,0,255,.7)', 2.1, 1.7], ['#fff100', 0, 0]].forEach(function (s) {
+        ctx.fillStyle = s[0]; ctx.font = fN; ctx.fillText(num, x0 + s[1], base + s[2]); ctx.font = fP; ctx.fillText('%', x0 + wN + .7 + s[1], base + s[2]);
+      });
+      // 鳴く羊
+      ctx.drawImage(im[1], 276, 128, 123.5, 104);
+      // カード（版ズレの影つき）
+      var cx = 28, cy = 207, cw = 320, ch = 182;
+      ctx.fillStyle = 'rgba(255,241,0,.75)'; roundRect(ctx, cx - 3, cy + 3, cw, ch, 10); ctx.fill();
+      ctx.fillStyle = 'rgba(255,0,255,.7)'; roundRect(ctx, cx + 2, cy - 2, cw, ch, 10); ctx.fill();
+      ctx.fillStyle = '#fff5d7'; roundRect(ctx, cx, cy, cw, ch, 10); ctx.fill();
+      ctx.fillStyle = '#ea5504'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.font = fontOf(22); ctx.fillText(d.head, cx + cw / 2, cy + 20);
+      ctx.font = fontOf(11.5); ctx.fillText(d.sub, cx + cw / 2, cy + 50);
+      // レーダーチャート（左）
+      var rx = cx + 74, ry = cy + 122, R = 38, pts = function (rr, vs) {
+        var o = [], k, a; for (k = 0; k < 6; k++) { a = -Math.PI / 2 + k * Math.PI / 3; o.push([rx + Math.cos(a) * rr * (vs ? vs[k] : 1), ry + Math.sin(a) * rr * (vs ? vs[k] : 1)]); } return o;
+      }, poly = function (p) { ctx.beginPath(); p.forEach(function (q, k) { if (k) { ctx.lineTo(q[0], q[1]); } else { ctx.moveTo(q[0], q[1]); } }); ctx.closePath(); };
+      ctx.fillStyle = '#fff'; poly(pts(R)); ctx.fill(); ctx.strokeStyle = '#fbd5a5'; ctx.lineWidth = .5; ctx.stroke();
+      ctx.strokeStyle = '#f5b06a'; ctx.setLineDash([1, 2]); ctx.lineWidth = .6;
+      pts(R).forEach(function (q) { ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(q[0], q[1]); ctx.stroke(); });
+      ctx.setLineDash([]);
+      var vp = pts(R, d.axes.map(function (a) { return Math.max(0.04, a.s / 100); }));
+      ctx.fillStyle = 'rgba(232,129,33,.6)'; poly(vp); ctx.fill(); ctx.strokeStyle = '#ea5504'; ctx.lineWidth = 1.1; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.fillStyle = '#ea5504'; vp.forEach(function (q) { ctx.beginPath(); ctx.arc(q[0], q[1], 1.6, 0, Math.PI * 2); ctx.fill(); });
+      ctx.fillStyle = '#4e1a1d'; ctx.font = fontOf(9.5); ctx.textBaseline = 'middle';
+      pts(R + 12).forEach(function (q, k) { ctx.textAlign = Math.abs(q[0] - rx) < 1 ? 'center' : (q[0] > rx ? 'left' : 'right'); ctx.fillText(d.axes[k].label, q[0] + (q[0] > rx + 1 ? -6 : (q[0] < rx - 1 ? 6 : 0)), q[1] + (k === 0 ? -2 : (k === 3 ? 2 : 0))); });
+      // 項目バー（右）
+      var bx = cx + 160, by = cy + 82;
+      d.axes.forEach(function (a, k) {
+        var yy = by + k * 15.5;
+        ctx.fillStyle = '#ea5504'; ctx.beginPath(); ctx.arc(bx + 2, yy, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#4e1a1d'; ctx.font = fontOf(9.5); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(a.label, bx + 6.5, yy);
+        ctx.fillStyle = '#fff'; roundRect(ctx, bx + 37, yy - 4, 86, 8, 4); ctx.fill(); ctx.strokeStyle = '#e88121'; ctx.lineWidth = .5; ctx.stroke();
+        ctx.fillStyle = '#e88121'; roundRect(ctx, bx + 37.8, yy - 3.2, Math.max(6.4, 84.4 * a.s / 100), 6.4, 3.2); ctx.fill();
+        ctx.fillStyle = '#4e1a1d'; ctx.textAlign = 'right'; ctx.fillText(String(a.s), bx + 148, yy);
+      });
+      // タイトルとURL
+      ctx.drawImage(im[2], (W - 176) / 2, 398, 176, 176 * 79.19 / 297.18);
+      ctx.fillStyle = '#fff'; ctx.font = fontOf(9.5); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(SHARE_URL.replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, 462);
+      return new Promise(function (resolve) { cv.toBlob(resolve, 'image/png'); });
+    });
+  }
+  function shareText(d) { return '私の羊度は' + d.total + '%！「' + d.head + '」 #羊度判定 #メェ演技 ' + SHARE_URL; }
+  function prepareShareImage() {
+    var $wrap = $('.js-shareimg'), d = shareData;
+    if (!d || current !== 'result') { $wrap.prop('hidden', true); return; }
+    $wrap.prop('hidden', false);
+    if (shareImg.file && shareImg.total === d.total && shareImg.head === d.head) { return; }
+    shareImg.busy = true; shareImg.file = null;
+    $('.js-saveimg').prop('disabled', true).text('画像を作っています…');
+    buildShareImage(d).then(function (blob) {
+      if (shareImg.url) { URL.revokeObjectURL(shareImg.url); }
+      shareImg.url = URL.createObjectURL(blob); shareImg.total = d.total; shareImg.head = d.head;
+      try { shareImg.file = new File([blob], 'hitsuji-do-' + d.total + '.png', { type: 'image/png' }); } catch (e) { shareImg.file = blob; }
+      shareImg.blob = blob;
+      $('.js-shareimg-img').attr('src', shareImg.url);
+      $('.js-saveimg').prop('disabled', false).text('画像で保存・シェアする');
+    }, function () {
+      $('.js-saveimg').prop('disabled', true).text('画像を作れませんでした');
+    }).then(function () { shareImg.busy = false; });
+  }
+  $(document).on('click', '.js-saveimg', function () {
+    if (!shareImg.blob) { return; }
+    var f = shareImg.file, data = { files: [f], text: shareText(shareData) };
+    // スマホ：共有シート（写真に保存・LINE・Instagram・Xなど）を開く
+    if (f instanceof File && navigator.canShare && navigator.canShare({ files: [f] })) {
+      if (!navigator.canShare(data)) { data = { files: [f] }; }
+      navigator.share(data).catch(function () { });
+      return;
+    }
+    // パソコンなど：画像をダウンロード
+    var a = document.createElement('a'); a.href = shareImg.url; a.download = 'hitsuji-do-' + shareData.total + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
   $(document).on('click', '.js-share', function () { openShare(); });
   $(document).on('click', '.js-modal-close', closeModal);
   $(document).on('keydown', function (e) { if (e.key === 'Escape') { closeModal(); } });
@@ -702,6 +838,7 @@
     $result.toggleClass('is-ng', ng).removeClass('is-final');
     buildRadar(!ng);
     if (ng) {
+      shareData = null;
       if (j.reason === 'animal') { head = 'それ、' + j.animal + 'では？'; sub = '「' + j.heard.slice(0, 14) + '」に聞こえました。'; }
       else if (j.reason === 'word') { head = 'それ、人間の言葉では？'; sub = '「' + j.heard.slice(0, 14) + '」に聞こえました。'; }
       else if (j.reason === 'unanalyzable') { head = '惜しい、もう一声！'; sub = '「メェ」に聞こえたけど、声が遠かったかも・・・'; }
@@ -712,6 +849,7 @@
     } else {
       r = j.result;
       head = A.comment(r.total);
+      shareData = { total: r.total, head: head[0], sub: head[1], axes: r.axes.map(function (a) { return { label: a.label, s: a.s }; }) };
       $('.js-headline').text(head[0]);
       $('.js-sub').text(head[1]);
       $('.js-num').text('0').attr('data-text', '0');

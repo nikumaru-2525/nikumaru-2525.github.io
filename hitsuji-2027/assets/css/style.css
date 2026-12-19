@@ -596,8 +596,7 @@ html.is-scroll .p-result.is-active { position: relative; }
 .c-modal__or { margin-top: 1.38rem; color: var(--dark); font-size: 1.15rem; line-height: 1; }
 .c-modal__image:not([hidden]) + .c-modal__share { margin-top: .69rem; }
 .c-modal.is-message .c-modal__image { display: none; }
-/* 結果画像で使う文字（画面には出さない） */
-.u-glyphs { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-weight: 700; pointer-events: none; }
+
 .c-modal__url {
   flex: 1;
   min-width: 0;

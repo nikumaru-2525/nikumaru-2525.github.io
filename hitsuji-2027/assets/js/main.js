@@ -5,7 +5,7 @@
   'use strict';
 
   // ---------------- 設定 ----------------
-  var SHARE_URL = 'https://cubic-check.jp/_test/hitsuji/'; // 本番URLが決まったら差し替える
+  var SHARE_URL = 'https://cubicdesign.co.jp/nyc/2027/'; // 本番URL
   var MAX_REC_MS = 6000;      // 録音の最長時間
   var MEASURE_MS = 2600;      // 測定中の演出の長さ
   var A = window.SheepAnalyzer;

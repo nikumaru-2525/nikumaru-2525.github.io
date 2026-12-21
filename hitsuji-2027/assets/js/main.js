@@ -519,7 +519,7 @@
       $b.on('click', '.js-recsave', saveRec);
     }
     var txt = '判定: ' + j.kind + (j.heard ? '（' + j.heard + '）' : '') + (j.result ? '  ' + j.result.total + '点' : '') +
-      '\nエの割合 ' + r2(feat.eFrac) + '（0.5以上で合格） エの連続 ' + r2(feat.eRun) + '秒（0.12以上）' +
+      '\nエの割合 ' + r2(feat.eFrac) + '（0.35以上で合格） エの連続 ' + r2(feat.eRun) + '秒（0.10以上）' +
       '\nF1 ' + Math.round(feat.f1 || 0) + 'Hz  F2 ' + Math.round(feat.f2 || 0) + 'Hz  高さ ' + Math.round(feat.f0 || 0) + 'Hz  長さ ' + r2(feat.duration) + '秒';
     $b.html('').text(txt).append('<br><button type="button" class="js-recsave" style="margin-top:6px;padding:6px 12px;border-radius:6px;border:0;background:#fff;color:#000;font:bold 12px sans-serif">この録音を保存</button>');
   }
@@ -642,26 +642,42 @@
   var arcEl = $('.js-arc')[0], CIRC = 2 * Math.PI * 100;
   function setRing(p) {
     arcEl.style.strokeDasharray = (CIRC * p / 100) + ' ' + CIRC;
-    $('.js-pct').text(Math.round(p));
     $('.p-measure__ring').attr('aria-valuenow', Math.round(p));
   }
   function goMeasure(judgePromise, feat) {
-    var stepIdx = -1, $status = $('.js-status'), outcome = null, animDone = false, cancelled = false;
+    var stepIdx = -1, $status = $('.js-status'), outcome = null, animDone = false, cancelled = false, finished = false;
     setRing(0);
     $status.text(STEPS[0]);
     setTimeout(function () { show('measure', { idleDelay: 700 }); rec.busy = false; resetRec(); }, 260);
     judgePromise.then(function (j) {
-      if (REJECT[j.kind]) {
+      if (finished || outcome) { return; }
+      if (j && REJECT[j.kind]) {
         cancelled = true;
         show('rec');
         setTimeout(function () { toast(rejectHtml(j)); }, 450);
         return;
       }
+      outcome = j || { kind: 'ng', reason: 'unknown' }; maybeFinish();
+    }, function () { if (!outcome) { outcome = { kind: 'ng', reason: 'unknown' }; } maybeFinish(); });
+    // 音声認識の終わりの合図が来ない時などに備え、演出が終わって少し待っても判定が出なければ、声の響きだけで判定して先へ進む
+    setTimeout(function () {
+      if (finished || cancelled || outcome) { return; }
+      abortSpeech();
+      var j;
+      try { j = A.judge([], feat); } catch (e) { j = { kind: 'ng', reason: 'unknown' }; }
+      if (REJECT[j.kind]) { cancelled = true; show('rec'); setTimeout(function () { toast(rejectHtml(j)); }, 450); return; }
       outcome = j; maybeFinish();
-    }, function () { outcome = { kind: 'ng', reason: 'unknown' }; maybeFinish(); });
+    }, 600 + MEASURE_MS + 1500);
     function maybeFinish() {
-      if (cancelled || !outcome || !animDone) { return; }
-      setTimeout(function () { renderResult(outcome, feat); show('result', { idleDelay: 2600 }); }, 350);
+      if (finished || cancelled || !outcome || !animDone) { return; }
+      finished = true;
+      setTimeout(function () {
+        try { renderResult(outcome, feat); } catch (e) {
+          // 表示で万一エラーが出ても止まらないよう、測定不能として結果画面へ進む
+          try { renderResult({ kind: 'ng', reason: 'unknown' }, null); } catch (e2) { }
+        }
+        show('result', { idleDelay: 2600 });
+      }, 350);
     }
     setTimeout(function () {
       tween(MEASURE_MS, function (k) {

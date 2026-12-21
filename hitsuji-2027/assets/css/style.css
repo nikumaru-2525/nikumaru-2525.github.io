@@ -99,11 +99,12 @@ a { color: inherit; }
   -webkit-mask: url(../img/mask-arch.svg) 0 100% / 100% 9.066rem no-repeat, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 9rem) no-repeat;
   mask: url(../img/mask-arch.svg) 0 100% / 100% 9.066rem no-repeat, linear-gradient(#000, #000) 0 0 / 100% calc(100% - 9rem) no-repeat;
 }
+/* 波は11周期を1枚にして、継ぎ目が画面の外に出るようにしている（1周期の繰り返しだと継ぎ目に細い線が出るため） */
 .c-ground--bottom {
   top: 52.677rem;
   height: 100vh;
-  -webkit-mask: url(../img/mask-wave.svg) calc(50vw - 18.75rem + 2.913rem) 0 / 15.836rem 2rem repeat-x, linear-gradient(#000, #000) 0 1.9rem / 100% 100% no-repeat;
-  mask: url(../img/mask-wave.svg) calc(50vw - 18.75rem + 2.913rem) 0 / 15.836rem 2rem repeat-x, linear-gradient(#000, #000) 0 1.9rem / 100% 100% no-repeat;
+  -webkit-mask: url(../img/mask-wave.svg) calc(50vw - 18.75rem + 2.913rem - 79.18rem) 0 / 174.196rem 2rem repeat-x, linear-gradient(#000, #000) 0 1.9rem / 100% 100% no-repeat;
+  mask: url(../img/mask-wave.svg) calc(50vw - 18.75rem + 2.913rem - 79.18rem) 0 / 174.196rem 2rem repeat-x, linear-gradient(#000, #000) 0 1.9rem / 100% 100% no-repeat;
 }
 /* アーチの右側の版ズレ（マゼンタ）。黄色の下に敷く */
 .c-arch-edge {
@@ -421,15 +422,13 @@ a { color: inherit; }
 .p-measure__pct {
   left: 0;
   width: 22rem;
-  top: 7.163rem;
+  top: 9.3rem;
   text-align: center;
   color: var(--orange);
-  font-size: 6.928rem;
+  font-size: 3.4rem;
   font-family: "fot-tsukuardgothic-std", sans-serif;
-  letter-spacing: -.01em;
-  font-variant-numeric: tabular-nums;
+  letter-spacing: .04em;
 }
-.p-measure__pct small { font-size: 3.464rem; margin-left: .05rem; }
 .p-measure__text { left: 0; width: 37.5rem; top: 33.618rem; color: #fff; font-size: 1.9rem; line-height: 2.6rem; text-align: center; }
 .p-measure__status { left: 0; width: 37.5rem; top: 40.014rem; color: #fff; font-size: 1.2rem; text-align: center; letter-spacing: .04em; }
 .p-measure__sheep { position: absolute; left: 12.05rem; top: 44.55rem; width: 16.25rem; height: 14rem; transform-origin: 45% 100%; }

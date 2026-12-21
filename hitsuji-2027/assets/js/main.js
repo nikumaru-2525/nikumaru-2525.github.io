@@ -226,7 +226,7 @@
   // =====================================================================
   var audio = { ctx: null, stream: null, analyser: null, proc: null, td: null, gate: 0.006, noise: 0.002, pcm: [], recording: false };
 
-  function secureEnough() { return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'; }
+  function secureEnough() { if (typeof window.isSecureContext === 'boolean') { return window.isSecureContext; } return location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'; } // isSecureContext：https・localhost・パソコンで直接開いたファイル（Chromeなど）はマイクが使える
   function micErrorMessage(e) {
     var name = (e && e.name) || '', msg;
     if (!secureEnough()) { return 'マイクは https のページでしか使えません。'; }

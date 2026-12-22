@@ -41,14 +41,24 @@
   function vibrate(ms) { try { if (navigator.vibrate) { navigator.vibrate(ms); } } catch (e) { } }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function tween(ms, fn, ease, done) {
-    var t0 = performance.now();
+    var t0 = performance.now(), over = false;
     if (REDUCED) { ms = 1; }
+    function finish() {
+      if (over) { return; }
+      over = true;
+      try { fn(1, 1); } catch (e) { }
+      if (done) { done(); }
+    }
     function step(now) {
+      if (over) { return; }
       var p = clamp((now - t0) / ms, 0, 1);
-      fn((ease || easeOutCubic)(p), p);
-      if (p < 1) { requestAnimationFrame(step); } else if (done) { done(); }
+      if (p >= 1) { finish(); return; }
+      try { fn((ease || easeOutCubic)(p), p); } catch (e) { }
+      requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
+    // 端末の都合で requestAnimationFrame が止まっても、時間が来たら必ず最後の状態にして終える
+    setTimeout(finish, ms + 300);
   }
 
   // =====================================================================
@@ -659,14 +669,23 @@
       }
       outcome = j || { kind: 'ng', reason: 'unknown' }; maybeFinish();
     }, function () { if (!outcome) { outcome = { kind: 'ng', reason: 'unknown' }; } maybeFinish(); });
-    // 音声認識の終わりの合図が来ない時などに備え、演出が終わって少し待っても判定が出なければ、声の響きだけで判定して先へ進む
+    // 演出（requestAnimationFrame）が端末の都合で止まっても先へ進めるよう、演出の終わる時刻にタイマーでも完了扱いにする
     setTimeout(function () {
-      if (finished || cancelled || outcome) { return; }
-      abortSpeech();
-      var j;
-      try { j = A.judge([], feat); } catch (e) { j = { kind: 'ng', reason: 'unknown' }; }
-      if (REJECT[j.kind]) { cancelled = true; show('rec'); setTimeout(function () { toast(rejectHtml(j)); }, 450); return; }
-      outcome = j; maybeFinish();
+      if (finished || cancelled || animDone) { return; }
+      setRing(100);
+      animDone = true; maybeFinish();
+    }, 600 + MEASURE_MS + 400);
+    // 音声認識の終わりの合図が来ない時などに備え、演出が終わって少し待っても結果画面に進んでいなければ、声の響きだけで判定して先へ進む
+    setTimeout(function () {
+      if (finished || cancelled) { return; }
+      if (!outcome) {
+        abortSpeech();
+        var j;
+        try { j = A.judge([], feat); } catch (e) { j = { kind: 'ng', reason: 'unknown' }; }
+        if (REJECT[j.kind]) { cancelled = true; show('rec'); setTimeout(function () { toast(rejectHtml(j)); }, 450); return; }
+        outcome = j;
+      }
+      animDone = true; maybeFinish();
     }, 600 + MEASURE_MS + 1500);
     function maybeFinish() {
       if (finished || cancelled || !outcome || !animDone) { return; }
@@ -676,7 +695,7 @@
           // 表示で万一エラーが出ても止まらないよう、測定不能として結果画面へ進む
           try { renderResult({ kind: 'ng', reason: 'unknown' }, null); } catch (e2) { }
         }
-        show('result', { idleDelay: 2600 });
+        try { show('result', { idleDelay: 2600 }); } catch (e3) { }
       }, 350);
     }
     setTimeout(function () {
